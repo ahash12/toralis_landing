@@ -1,0 +1,104 @@
+/* The Toralis Journal. The menu bar comes from style.css. A dark header, then the posts on a light page, with a clean edge between them.
+   Inter Tight for every heading, Source Serif 4 for the text under it, and Inter for buttons and labels. */
+.blog{--paper:#eceff0;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--ink:#12171c;--soft:#4c565e;--rule:rgb(18 23 28/.2);display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:var(--paper);color:var(--ink)}
+.blog .bar{position:fixed;z-index:20;color:#fff;animation:none}
+.blog main{flex:1}
+.blog h1,.blog h2{position:static}
+
+/* 1. The header. Its colour follows the chosen section */
+[data-section=all]{--tone:#0f1528}[data-section=silico]{--tone:#0c1743}[data-section=practice]{--tone:#0b2628}
+.title{background:var(--tone);color:#fff;transition:background-color .9s ease}
+.title-in{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(28px,4vw,64px);max-width:1440px;margin:0 auto;padding:calc(var(--barh) + clamp(44px,8vh,84px)) var(--pad) clamp(44px,8vh,84px)}
+.figure-art{width:clamp(150px,14vw,204px);height:auto;overflow:visible;fill:none;stroke:rgb(255 255 255/.8);stroke-width:.8}
+.figure-art .axis{stroke:rgb(255 255 255/.6);stroke-width:.6}
+.figure-art .cut{stroke:#f0746a;stroke-width:1.7}
+.figure-art .dots{stroke-width:1.1;stroke-linecap:round;stroke-dasharray:0 3}
+.circling,.sweep{transform-origin:120px 120px}
+.circling{transition:transform 1.3s cubic-bezier(.22,.8,.24,1)}
+.sweep{opacity:0}
+.figure-art .dot{fill:#fff;stroke:none}
+.title h1{font-size:clamp(2.375rem,4.4vw,4.125rem);line-height:1.04;letter-spacing:-.03em}
+.lead-in{margin-top:.7em;font:400 clamp(1.0625rem,1.25vw,1.1875rem)/1.45 var(--serif);color:rgb(255 255 255/.82);text-wrap:pretty}
+
+/* the opening (blog.js): a dark sheet over the page, with only the header's own content above it */
+.veil{display:none;position:fixed;inset:0;z-index:5;background:var(--tone)}
+.opening{background:#0f1528}
+.opening .veil{display:block}
+.opening .title-in{position:relative;z-index:6}
+.opening .title-in h1,.opening .lead-in,.opening .bar,.opening .figure-art{opacity:0}
+.opening .figure-art>path,.opening .figure-art g path{visibility:hidden}
+
+/* 2. The posts, on paper */
+.shelf{width:100%;max-width:1440px;margin:0 auto;padding:clamp(40px,7vh,72px) var(--pad) clamp(80px,14vh,150px);scroll-margin-top:calc(var(--barh) + 12px)}
+.shelf-top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.blog .sec-title{font:500 clamp(1.75rem,2.5vw,2.375rem)/1.1 var(--head);letter-spacing:-.02em}
+.tally-line{margin-top:4px;font:400 1.0625rem/1.45 var(--serif);color:var(--soft)}
+/* the menu, a small drawing beside each name */
+.sections{position:relative;display:flex;flex-wrap:wrap;gap:4px clamp(12px,2.4vw,36px);margin-top:clamp(20px,3.4vh,34px);padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.sections button{display:grid;grid-template-columns:40px auto;align-items:center;column-gap:13px;min-height:56px;margin-left:-8px;padding:6px 12px 6px 8px;background:none;border:0;border-radius:8px;color:var(--soft);font:inherit;line-height:1.3;text-align:left;cursor:pointer;transition:color .35s}
+.sections svg{grid-row:1/3;width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.1}
+.sections b{justify-self:start;font-weight:500;font-size:1.0625rem}
+.sections b:last-child{grid-row:1/3}
+.sections small{align-self:start;margin-top:3px;font:400 .9375rem/1.3 var(--serif);color:var(--soft)}
+.sections b:not(:last-child){align-self:end}
+.sections button:hover,.sections [aria-pressed=true]{color:var(--ink)}
+.mark{position:absolute;left:0;top:0;width:100px;height:1.5px;background:var(--ink);transform-origin:0 0;transition:transform .55s cubic-bezier(.22,.8,.24,1);pointer-events:none}
+.sections svg{transition:stroke-width .35s}
+.sections [aria-pressed=true] svg{stroke-width:1.5}
+.sections button:focus-visible{outline:2px solid #1f6fe0;outline-offset:-2px}
+.search{display:flex;align-items:center;gap:10px;width:min(280px,100%);height:44px;padding:0 13px;border:1px solid rgb(18 23 28/.42);border-radius:4px}
+.search:focus-within{outline:2px solid #1f6fe0;outline-offset:1px}
+.search svg{flex:none;width:16px;fill:none;stroke:currentColor;stroke-width:1.4}
+.search input{width:100%;padding:0;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:1rem}
+.search input::placeholder{color:var(--soft);opacity:1}
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(40px,7vh,68px) clamp(24px,2.8vw,44px);padding-top:clamp(28px,4.4vh,44px)}
+.post[hidden]{display:none}
+.cover{aspect-ratio:8/5;overflow:hidden;background:#d9e0e3}
+.cover canvas,.cover img,.cover svg{position:static;display:block;width:100%;height:100%;object-fit:cover}
+.cover img{object-position:72% 50%}
+.ct{background:#000}
+.ct path{fill:none;stroke-width:2.4;stroke-linejoin:round}
+.ct .wall{stroke:#ff4f4c}
+.ct .blood{stroke:#fff;stroke-width:1.8}
+.orbit,.more{display:none}
+.label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:.875rem;font-weight:500}
+.label span{font-weight:400;color:var(--soft)}
+.blog .post h2{margin-top:10px;font:500 clamp(1.3125rem,1.6vw,1.5625rem)/1.2 var(--head);letter-spacing:-.015em;text-wrap:balance}
+.post h2~p{max-width:32rem;margin-top:9px;font:400 1.0625rem/1.5 var(--serif);color:var(--soft);text-wrap:pretty}
+.post{position:relative}
+.post h2 a::before{content:"";position:absolute;inset:0}
+.post h2 a::after{content:"↗";margin-left:.35em;font-family:var(--body);font-size:.75em}
+.post h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.none{grid-column:1/-1;font:400 1.125rem/1.5 var(--serif);color:var(--soft)}
+
+/* the newest post */
+.first{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px);padding-bottom:clamp(40px,7vh,68px);border-bottom:1px solid var(--rule)}
+.first .cover{aspect-ratio:auto;height:clamp(440px,70vh,660px)}
+.first .words{display:flex;flex-direction:column}
+.first .orbit{display:block;width:100%;margin-bottom:auto;fill:none;stroke:var(--ink);stroke-width:1}
+.first .orbit ellipse{vector-effect:non-scaling-stroke}
+.first .label{justify-content:flex-start;gap:16px;margin-top:28px}
+.blog .first h2{margin-top:14px;font-size:clamp(2.25rem,3.9vw,3.75rem);font-weight:500;line-height:1.06;letter-spacing:-.03em}
+.post.first h2~p{margin-top:20px;font-size:clamp(1.1875rem,1.45vw,1.375rem);line-height:1.45;color:var(--ink)}
+.post.first h2~.more{display:block;margin-top:14px;font-size:1.0625rem;line-height:1.6;color:var(--soft)}
+
+.blog .foot{background:none;border-color:var(--ink);color:var(--ink);width:100%;max-width:1440px;margin:0 auto;padding-left:0;padding-right:0;width:calc(100% - 2*var(--pad));max-width:calc(1440px - 2*var(--pad))}
+.blog .foot span{color:var(--soft)}
+.blog .foot a:hover{color:#1f6fe0}
+.blog .home::before{content:"";display:inline-block;width:22px;height:17px;margin-right:8px;vertical-align:-3px;background:url(toralis-labs-white.png) 0 0/auto 100% no-repeat;filter:brightness(0)}
+
+@media (max-width:1050px){.posts{grid-template-columns:repeat(2,minmax(0,1fr))}.first .orbit{display:none}.first .cover{height:clamp(360px,46vh,520px)}}
+@media (max-width:760px){
+  .title-in{grid-template-columns:1fr;gap:22px;padding-top:104px;padding-bottom:40px}
+  .figure-art{width:132px}
+  .title h1{font-size:min(9.2vw,3.5rem);white-space:nowrap}
+  .sections{flex-direction:column;gap:0;padding-bottom:12px}
+  .shelf-top{flex-direction:column;align-items:stretch;gap:16px}
+  .search{width:100%}
+  .first{grid-template-columns:1fr;gap:0}
+  .first .cover{height:auto;aspect-ratio:630/555}
+  .first .label{justify-content:space-between;margin-top:18px}
+}
+@media (max-width:600px){.posts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.title,.sections button,.sections svg,.mark,.circling{transition:none}}
+@media (min-width:761px) and (max-width:1000px){.sections{flex-wrap:nowrap;gap:6px}.sections button{grid-template-columns:34px auto;column-gap:10px}.sections svg{width:34px;height:34px}.sections small{font-size:.875rem;white-space:nowrap}}

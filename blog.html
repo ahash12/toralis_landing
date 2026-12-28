@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Toralis Journal</title>
+<meta name="description" content="How we build digital twins, and what they could mean for patients and the teams who treat them.">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="blog.css">
+<script>
+// the opening plays every time the journal loads, but not for people who prefer less motion. blog.js runs it; the timer is only a safety net
+(d => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; d.classList.add('opening'); setTimeout(() => d.classList.remove('opening'), 6500); })(document.documentElement);
+</script>
+</head>
+<body class="blog" data-section="all">
+<header class="bar stuck">
+  <a class="logo" href="index.html" aria-label="Toralis Labs, home"><img src="toralis-labs-white.png" alt="" width="788" height="120"></a>
+  <nav id="menu" aria-label="Main">
+    <div class="group">
+      <button type="button" aria-expanded="false">Company<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.500 3 3 3-3"/></svg></button>
+      <div class="sub"><a href="#">About Us</a><a href="#">Posts</a></div>
+    </div>
+    <div class="group">
+      <button type="button" aria-expanded="false">Solutions<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.500 3 3 3-3"/></svg></button>
+      <div class="sub"><a href="#">Clinical Applications</a><a href="#">Medtech Solutions</a></div>
+    </div>
+    <a href="blog.html" aria-current="page">Journal</a>
+    <a class="in-menu" href="#">Contact Us</a>
+  </nav>
+  <a class="contact" href="#">Contact Us<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+  <button class="toggle" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i></button>
+</header>
+
+<main>
+  <div class="veil" aria-hidden="true"></div>
+  <section class="title">
+    <div class="title-in">
+      <svg class="figure-art" viewBox="0 0 240 240" aria-hidden="true">
+        <mask id="outside" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><path fill="#fff" stroke="none" d="M0 0H240V240H0Z"/><path fill="#000" stroke="none" d="M38.1 120C37.7 113.9 39.9 106.5 41.7 101.4C43.5 96.3 45.4 94 49.1 89.6C52.9 85.2 57.5 78.9 64.2 74.9C70.9 71 81.4 66.7 89.4 66C97.4 65.3 104.3 68.7 112.1 70.8C119.8 72.9 128.9 78.5 135.9 78.6C142.9 78.7 148.8 75.4 154.1 71.6C159.3 67.8 163.9 59.8 167.4 55.8C170.9 51.8 172.2 49.2 174.9 47.4C177.6 45.6 180.2 44.5 183.3 45C186.4 45.5 191.3 47.9 193.5 50.4C195.7 52.9 196.7 56.7 196.5 60C196.3 63.3 194.6 67.1 192.3 70.2C190 73.3 186.5 75.2 182.6 78.8C178.7 82.4 172.4 86.6 168.7 91.6C164.9 96.6 161.5 103.2 160.2 108.8C159 114.5 159.3 120.4 161.1 125.6C162.9 130.8 167.8 135.6 171 139.8C174.2 144 178.3 146.8 180.3 150.9C182.3 155 183.4 160.3 182.7 164.4C182 168.5 178.9 173 176 175.3C173.1 177.7 169.3 178.8 165.3 178.5C161.4 178.2 156.8 175.6 152.4 173.4C148 171.2 143.3 167.3 138.9 165.6C134.5 163.9 130.7 163.2 126.3 163.5C121.9 163.8 116.9 165.3 112.3 167.3C107.6 169.4 102.5 173.9 98.4 175.8C94.3 177.7 91.5 178.8 87.9 178.5C84.3 178.2 80.2 177.1 76.9 173.9C73.5 170.8 71 163.8 67.8 159.5C64.6 155.2 61.6 151.7 57.7 148.1C53.8 144.5 47.6 142.5 44.3 137.8C41.1 133.1 38.5 126.1 38.1 120Z"/></mask>
+        <path class="axis" pathLength="1" d="M8.500 120H230.700"/><path class="axis" pathLength="1" d="M120 7.500V231"/>
+        <g class="rings"><path pathLength="1" d="M120.0 101.9A18.1 18.1 0 1 1 120.0 138.1A18.1 18.1 0 1 1 120.0 101.9"/><g mask="url(#outside)"><path pathLength="1" d="M120.0 43.2A76.8 76.8 0 1 1 120.0 196.8A76.8 76.8 0 1 1 120.0 43.2"/><path pathLength="1" d="M120.0 27.0A93 93 0 1 1 120.0 213.0A93 93 0 1 1 120.0 27.0"/></g></g>
+        <g class="circling"><g class="rings"><path pathLength="1" d="M120.0 14.4A105.6 105.6 0 1 1 120.0 225.6A105.6 105.6 0 1 1 120.0 14.4"/></g><circle class="dot" cx="170.5" cy="27.3" r="1.2"/><circle class="dot" cx="49.1" cy="198.2" r="1.2"/></g>
+        <g class="circling"><path class="dots" d="M13.7 74.9A115.5 115.5 0 0 1 106.7 5.3"/><path class="dots" d="M232.8 145.0A115.5 115.5 0 0 1 134.7 234.6"/></g>
+        <g class="shape"><path pathLength="1" d="M48.3 120C48.7 114.9 49.6 107.2 53 101.2C56.4 95.1 61.7 87.9 68.6 83.7C75.4 79.4 86.1 76.2 93.9 75.6C101.6 75 108.3 78.6 115 80.1C121.8 81.7 128.4 84.9 134.4 84.9C140.3 84.9 145.7 83 150.7 80.1C155.8 77.3 161 71.4 164.6 67.7C168.2 64 169.6 60.1 172.3 57.8C175 55.4 178.2 53.5 180.9 53.7C183.6 53.9 187.6 56.3 188.7 58.8C189.8 61.3 189 65.3 187.5 68.4C186 71.5 182.8 74.5 179.4 77.4C176 80.3 170.8 82.1 167.2 85.6C163.6 89.1 160.1 93.4 157.8 98.5C155.5 103.7 153.4 110.9 153.3 116.4C153.2 121.9 155 127.4 157 131.7C158.9 135.9 162.2 138.3 164.8 141.8C167.4 145.3 171.2 149.1 172.5 152.6C173.9 156.1 174.4 160 172.8 162.9C171.2 165.8 166.6 169.6 162.9 170.1C159.1 170.6 154.3 167.6 150.3 165.9C146.3 164.2 142.9 161.4 138.8 159.9C134.6 158.4 129.8 156.9 125.4 156.9C121 156.9 116.2 158.5 112.2 160.1C108.2 161.8 105 165.2 101.4 166.8C97.8 168.4 94.5 170 90.9 169.8C87.3 169.6 83.3 168.2 79.9 165.6C76.5 162.9 74.1 157.6 70.6 153.7C67.2 149.8 62.5 145.8 59.2 142.1C55.9 138.4 52.6 135.4 50.8 131.7C48.9 128 47.9 125.1 48.3 120Z"/><path pathLength="1" d="M60 120C60.1 114.4 62 106.8 65.4 101.4C68.8 96 75 90.8 80.5 87.9C86 84.9 92.2 83.7 98.4 83.7C104.7 83.7 112 86.4 118 87.6C124 88.8 129 91.2 134.4 90.9C139.8 90.6 145.8 88.8 150.7 86C155.5 83.3 159.8 78.3 163.5 74.4C167.2 70.5 170 65.1 172.8 62.4C175.6 59.7 178.2 58.1 180.3 58.2C182.5 58.3 185.1 60.8 185.7 63C186.3 65.2 185.3 68.7 183.6 71.2C182 73.8 179.1 75.1 175.9 78C172.7 80.9 167.4 84.7 164.2 88.6C160.9 92.5 158.1 96.7 156.3 101.4C154.5 106.1 153.2 112 153.3 117C153.4 122 155 127.5 157 131.7C158.9 135.8 162.2 138.3 164.8 141.8C167.4 145.3 171.2 149.1 172.5 152.6C173.9 156.1 174.4 160 172.8 162.9C171.2 165.8 166.6 169.6 162.9 170.1C159.1 170.6 154.5 168.1 150.3 165.9C146.1 163.7 142 159.1 137.5 156.9C133 154.8 127.7 153.2 123.3 153C118.9 152.8 114.8 154.6 111.4 155.7C108 156.8 105.7 158.8 102.8 159.6C99.9 160.5 97.2 161.5 94 160.8C90.7 160.1 86.4 158.1 83.2 155.6C80 153.1 78 149.2 75 145.7C71.9 142.2 67.4 139 64.9 134.7C62.4 130.4 59.9 125.6 60 120Z"/><path pathLength="1" d="M76.5 120C76.8 115.8 78.6 108.5 81 104.4C83.4 100.3 87.1 97.7 91 95.7C94.9 93.6 100.2 92.5 104.4 92.1C108.6 91.7 112.4 92.8 116.4 93.3C120.4 93.8 124.6 95.1 128.4 95.1C132.2 95.1 135.9 94.1 138.9 93.6C141.9 93.1 144.5 91.4 146.4 92.1C148.3 92.8 150.3 95 150.6 97.5C150.9 100 148.9 103.5 148.2 107.4C147.6 111.3 146.6 116.9 146.7 120.9C146.8 124.9 147.7 128.2 149.1 131.4C150.5 134.6 153.1 137.1 155.2 140C157.2 142.9 160.4 146.1 161.4 148.9C162.4 151.7 162.1 155.1 161.1 156.7C160.1 158.4 157.9 159.1 155.4 159C153 158.9 150.2 157.7 146.4 156C142.6 154.3 137.1 150.3 132.7 148.6C128.3 146.9 123.5 146.1 120 145.8C116.5 145.5 114.5 146.7 111.9 147C109.3 147.3 107.2 147.9 104.4 147.6C101.6 147.3 98.2 147 95.1 145.4C91.9 143.9 88.2 140.9 85.6 138.2C82.9 135.6 80.5 132.3 79 129.3C77.5 126.2 76.2 124.1 76.5 120Z"/></g>
+        <g class="cut"><path pathLength="1" d="M38.1 120C37.7 113.9 39.9 106.5 41.7 101.4C43.5 96.3 45.4 94 49.1 89.6C52.9 85.2 57.5 78.9 64.2 74.9C70.9 71 81.4 66.7 89.4 66C97.4 65.3 104.3 68.7 112.1 70.8C119.8 72.9 128.9 78.5 135.9 78.6C142.9 78.7 148.8 75.4 154.1 71.6C159.3 67.8 163.9 59.8 167.4 55.8C170.9 51.8 172.2 49.2 174.9 47.4C177.6 45.6 180.2 44.5 183.3 45C186.4 45.5 191.3 47.9 193.5 50.4C195.7 52.9 196.7 56.7 196.5 60C196.3 63.3 194.6 67.1 192.3 70.2C190 73.3 186.5 75.2 182.6 78.8C178.7 82.4 172.4 86.6 168.7 91.6C164.9 96.6 161.5 103.2 160.2 108.8C159 114.5 159.3 120.4 161.1 125.6C162.9 130.8 167.8 135.6 171 139.8C174.2 144 178.3 146.8 180.3 150.9C182.3 155 183.4 160.3 182.7 164.4C182 168.5 178.9 173 176 175.3C173.1 177.7 169.3 178.8 165.3 178.5C161.4 178.2 156.8 175.6 152.4 173.4C148 171.2 143.3 167.3 138.9 165.6C134.5 163.9 130.7 163.2 126.3 163.5C121.9 163.8 116.9 165.3 112.3 167.3C107.6 169.4 102.5 173.9 98.4 175.8C94.3 177.7 91.5 178.8 87.9 178.5C84.3 178.2 80.2 177.1 76.9 173.9C73.5 170.8 71 163.8 67.8 159.5C64.6 155.2 61.6 151.7 57.7 148.1C53.8 144.5 47.6 142.5 44.3 137.8C41.1 133.1 38.5 126.1 38.1 120Z"/></g>
+        <g class="sweep"><circle class="dot" cx="120.0" cy="101.9" r="1.7"/></g><g class="sweep"><circle class="dot" cx="120.0" cy="43.2" r="1.7"/></g><g class="sweep"><circle class="dot" cx="120.0" cy="27.0" r="1.7"/></g><g class="sweep"><circle class="dot" cx="120.0" cy="14.4" r="1.7"/></g><circle class="dot mid" cx="120.0" cy="120.0" r="1.8"/>
+      </svg>
+      <div>
+        <h1>The Toralis Journal</h1>
+        <p class="lead-in">Digital twins, explained: our experiments, and stories from the clinic.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="shelf" id="posts" aria-labelledby="posts-title">
+  <div class="shelf-top">
+    <div role="status"><h2 class="sec-title" id="posts-title">All posts</h2><p class="tally-line"></p></div>
+    <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.500 10.500 3.500 3.500"/></svg><input type="search" placeholder="Search" aria-label="Search posts"></label>
+  </div>
+  <div class="sections" role="group" aria-label="Choose which posts to see">
+    <i class="mark" aria-hidden="true"></i>
+    <button type="button" data-show="all" aria-pressed="true"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M39.8 26.8Q41 22 39.6 17.3Q38.3 12.6 34.8 9.2Q31.3 5.9 26.7 4.4Q22 3 17.2 4.2Q12.4 5.4 8.9 8.9Q5.4 12.4 4.2 17.2Q2.9 22 4 26.9Q5.1 31.8 8.9 35Q12.6 38.2 17.3 39Q22 39.9 26.7 39.1Q31.4 38.3 35 35Q38.6 31.6 39.8 26.8Z"/><path d="M35.5 25.6Q36.5 22 35.4 18.4Q34.4 14.9 31.7 12.3Q29.1 9.7 25.5 8.7Q22 7.6 18.4 8.5Q14.7 9.4 12.1 12.1Q9.4 14.7 8.4 18.4Q7.5 22 8.3 25.7Q9.2 29.4 12 31.9Q14.9 34.3 18.4 34.9Q22 35.6 25.6 35Q29.2 34.4 31.9 31.8Q34.6 29.3 35.5 25.6Z"/><path d="M31.3 24.5Q31.9 22 31.2 19.6Q30.5 17.1 28.6 15.4Q26.8 13.6 24.4 12.9Q22 12.1 19.5 12.8Q17 13.4 15.2 15.2Q13.4 17 12.7 19.5Q12.1 22 12.6 24.5Q13.2 27.1 15.2 28.7Q17.1 30.4 19.6 30.9Q22 31.3 24.5 30.9Q26.9 30.5 28.8 28.7Q30.6 27 31.3 24.5Z"/><path d="M27.3 23.4Q27.6 22 27.4 20.5Q27.1 19 26.1 17.9Q25 16.7 23.5 16.3Q22 15.9 20.4 16.3Q18.9 16.6 17.7 17.7Q16.5 18.8 16.2 20.4Q16 22 16.2 23.6Q16.4 25.2 17.4 26.7Q18.4 28.3 20.2 28.8Q22 29.3 23.7 28.6Q25.4 27.8 26.2 26.4Q27 24.9 27.3 23.4Z"/></svg><b>All posts</b></button>
+    <button type="button" data-show="silico" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="5" rx="7.2" ry="2.1"/><ellipse cx="22" cy="9.9" rx="11.2" ry="3.4"/><ellipse cx="22" cy="14.7" rx="15.2" ry="4.6"/><ellipse cx="22" cy="19.6" rx="17.7" ry="5.3"/><ellipse cx="22" cy="24.4" rx="17.7" ry="5.3"/><ellipse cx="22" cy="29.3" rx="15.2" ry="4.6"/><ellipse cx="22" cy="34.1" rx="11.2" ry="3.4"/><ellipse cx="22" cy="39" rx="7.2" ry="2.1"/></svg><b>In Silico</b><small>Experiments and methods</small></button>
+    <button type="button" data-show="practice" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M16 3C16 9 3 12 5 20S15.5 29 9.5 41"/><path d="M19 3C19 9 12.5 12 13.5 20S18 29 16.5 41"/><path d="M25 3C25 9 31.5 12 30.5 20S26 29 27.5 41"/><path d="M28 3C28 9 41 12 39 20S28.5 29 34.5 41"/></svg><b>In Practice</b><small>Plain language, no background needed</small></button>
+  </div>
+
+  <!-- To add a post, copy one <article>. data-section is "silico" (technical) or "practice" (plain language).
+       When the article is ready, put its link inside the title, <h2><a href="my-post.html">Title</a></h2>, and take out "Coming soon". The arrow appears by itself.
+       A cover is a picture, <img src="...">, or one of the drawings in blog.js.
+       Keep the newest post first: the first one in each section is shown large, with its <p class="more"> text. -->
+  <div class="posts">
+    <article class="post" data-section="silico">
+      <div class="cover silico"><svg class="ct" viewBox="0 0 630 555" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A CT slice of an abdominal aortic aneurysm, with the vessel wall and the blood channel outlined"><image href="ct-slice.webp" width="630" height="555"/><path class="wall" d="M375.9 224L374.7 214L372.4 204.3L369.2 194.9L364.7 186.1L358.9 178L352.3 170.7L344.8 164.3L336.6 158.8L327.9 154.3L318.7 150.6L309 148.2L299 147.3L289 147.9L279.1 149.7L269.5 152.8L260.4 157.1L252 162.7L244.4 169.4L237.7 177L232.1 185.4L227.6 194.4L224.4 204L222.4 213.9L221.7 224L222.2 234.1L224 244.1L226.8 253.9L230.8 263.4L236.2 272.2L243.1 279.9L251.6 285.8L261.2 289.4L271 291.7L280.3 293.7L289.6 295.3L299 296.2L308.5 296.5L318.3 296L327.9 293.8L337.1 290L345.6 284.7L353.3 278.3L360.1 270.9L365.9 262.6L370.4 253.6L373.6 244L375.5 234.1Z"/><path class="blood" d="M342.3 224L342.4 218.3L341.8 212.5L340.5 206.8L338.3 201.3L335.4 196.1L331.7 191.3L327.4 187L322.4 183.4L317 180.6L311.2 178.6L305.1 177.4L299 177L292.9 177.4L286.8 178.4L280.9 180.2L275.1 182.6L269.6 185.7L264.5 189.5L260.2 194.2L256.7 199.6L254.4 205.5L253 211.7L252.5 217.9L252.7 224L253.2 230L253.8 236.1L254.6 242.4L256.2 248.7L258.7 254.9L261.8 261.2L265.8 267.2L271.1 272.3L277.5 276L284.4 278.6L291.6 280L299 280.3L306.3 279.4L313.3 277.2L319.5 273.5L324.9 268.9L329.3 263.4L332.7 257.7L335.4 251.9L337.6 246.3L339.4 240.7L340.7 235.2L341.7 229.6Z"/></svg></div>
+      <div class="words">
+      <svg class="orbit" viewBox="0 0 400 154" aria-hidden="true"><ellipse cx="200" cy="26" rx="199" ry="24" opacity="0.95"/><ellipse cx="200" cy="34.4" rx="199" ry="24" opacity="0.8759999999999999"/><ellipse cx="200" cy="42.8" rx="199" ry="24" opacity="0.802"/><ellipse cx="200" cy="51.2" rx="199" ry="24" opacity="0.728"/><ellipse cx="200" cy="59.6" rx="199" ry="24" opacity="0.653"/><ellipse cx="200" cy="68" rx="199" ry="24" opacity="0.579"/><ellipse cx="200" cy="76.4" rx="199" ry="24" opacity="0.505"/><ellipse cx="200" cy="84.8" rx="199" ry="24" opacity="0.431"/><ellipse cx="200" cy="93.2" rx="199" ry="24" opacity="0.35700000000000004"/><ellipse cx="200" cy="101.6" rx="199" ry="24" opacity="0.282"/><ellipse cx="200" cy="110" rx="199" ry="24" opacity="0.20800000000000002"/><ellipse cx="200" cy="118.4" rx="199" ry="24" opacity="0.134"/><ellipse cx="200" cy="126.8" rx="199" ry="24" opacity="0.06"/></svg>
+      <p class="label">In Silico<span>Coming soon</span></p>
+      <h2>From CT slice to digital twin</h2>
+      <p>How two outlines drawn on a scan become a 3D aneurysm you can turn around.</p>
+      <p class="more">A CT scan is a stack of flat pictures. This note follows one of them, from the first line drawn around the vessel wall to a model whose length, width and angles can be measured.</p>
+      </div>
+    </article>
+    <article class="post" data-section="practice">
+      <div class="cover practice"><img src="operating-room.webp" alt="Two surgeons at work under operating lights" loading="lazy"></div>
+      <div class="words">
+      <svg class="orbit" viewBox="0 0 400 154" aria-hidden="true"><ellipse cx="200" cy="26" rx="199" ry="24" opacity="0.95"/><ellipse cx="200" cy="34.4" rx="199" ry="24" opacity="0.8759999999999999"/><ellipse cx="200" cy="42.8" rx="199" ry="24" opacity="0.802"/><ellipse cx="200" cy="51.2" rx="199" ry="24" opacity="0.728"/><ellipse cx="200" cy="59.6" rx="199" ry="24" opacity="0.653"/><ellipse cx="200" cy="68" rx="199" ry="24" opacity="0.579"/><ellipse cx="200" cy="76.4" rx="199" ry="24" opacity="0.505"/><ellipse cx="200" cy="84.8" rx="199" ry="24" opacity="0.431"/><ellipse cx="200" cy="93.2" rx="199" ry="24" opacity="0.35700000000000004"/><ellipse cx="200" cy="101.6" rx="199" ry="24" opacity="0.282"/><ellipse cx="200" cy="110" rx="199" ry="24" opacity="0.20800000000000002"/><ellipse cx="200" cy="118.4" rx="199" ry="24" opacity="0.134"/><ellipse cx="200" cy="126.8" rx="199" ry="24" opacity="0.06"/></svg>
+      <p class="label">In Practice<span>Coming soon</span></p>
+      <h2>Who is in the operating room?</h2>
+      <p>A plain guide to the people around the table, and what each of them does.</p>
+      <p class="more">Several specialists share one room, and each of them watches something different. This guide introduces them one at a time, in the order a patient would meet them.</p>
+      </div>
+    </article>
+    <article class="post" data-section="practice">
+      <div class="cover practice"><canvas data-art="vessel" aria-hidden="true"></canvas></div>
+      <div class="words">
+      <svg class="orbit" viewBox="0 0 400 154" aria-hidden="true"><ellipse cx="200" cy="26" rx="199" ry="24" opacity="0.95"/><ellipse cx="200" cy="34.4" rx="199" ry="24" opacity="0.8759999999999999"/><ellipse cx="200" cy="42.8" rx="199" ry="24" opacity="0.802"/><ellipse cx="200" cy="51.2" rx="199" ry="24" opacity="0.728"/><ellipse cx="200" cy="59.6" rx="199" ry="24" opacity="0.653"/><ellipse cx="200" cy="68" rx="199" ry="24" opacity="0.579"/><ellipse cx="200" cy="76.4" rx="199" ry="24" opacity="0.505"/><ellipse cx="200" cy="84.8" rx="199" ry="24" opacity="0.431"/><ellipse cx="200" cy="93.2" rx="199" ry="24" opacity="0.35700000000000004"/><ellipse cx="200" cy="101.6" rx="199" ry="24" opacity="0.282"/><ellipse cx="200" cy="110" rx="199" ry="24" opacity="0.20800000000000002"/><ellipse cx="200" cy="118.4" rx="199" ry="24" opacity="0.134"/><ellipse cx="200" cy="126.8" rx="199" ry="24" opacity="0.06"/></svg>
+      <p class="label">In Practice<span>Coming soon</span></p>
+      <h2>What is an abdominal aortic aneurysm?</h2>
+      <p>The body’s largest artery can widen slowly, often without symptoms. Here is what that means.</p>
+      </div>
+    </article>
+    <article class="post" data-section="silico">
+      <div class="cover silico"><canvas data-art="crowd" aria-hidden="true"></canvas></div>
+      <div class="words">
+      <svg class="orbit" viewBox="0 0 400 154" aria-hidden="true"><ellipse cx="200" cy="26" rx="199" ry="24" opacity="0.95"/><ellipse cx="200" cy="34.4" rx="199" ry="24" opacity="0.8759999999999999"/><ellipse cx="200" cy="42.8" rx="199" ry="24" opacity="0.802"/><ellipse cx="200" cy="51.2" rx="199" ry="24" opacity="0.728"/><ellipse cx="200" cy="59.6" rx="199" ry="24" opacity="0.653"/><ellipse cx="200" cy="68" rx="199" ry="24" opacity="0.579"/><ellipse cx="200" cy="76.4" rx="199" ry="24" opacity="0.505"/><ellipse cx="200" cy="84.8" rx="199" ry="24" opacity="0.431"/><ellipse cx="200" cy="93.2" rx="199" ry="24" opacity="0.35700000000000004"/><ellipse cx="200" cy="101.6" rx="199" ry="24" opacity="0.282"/><ellipse cx="200" cy="110" rx="199" ry="24" opacity="0.20800000000000002"/><ellipse cx="200" cy="118.4" rx="199" ry="24" opacity="0.134"/><ellipse cx="200" cy="126.8" rx="199" ry="24" opacity="0.06"/></svg>
+      <p class="label">In Silico<span>Coming soon</span></p>
+      <h2>2,400 patients who don’t exist</h2>
+      <p>Why we try a device idea on simulated anatomy first, and what that can’t tell us.</p>
+      </div>
+    </article>
+    <article class="post" data-section="silico">
+      <div class="cover silico"><canvas data-art="seal" aria-hidden="true"></canvas></div>
+      <div class="words">
+      <svg class="orbit" viewBox="0 0 400 154" aria-hidden="true"><ellipse cx="200" cy="26" rx="199" ry="24" opacity="0.95"/><ellipse cx="200" cy="34.4" rx="199" ry="24" opacity="0.8759999999999999"/><ellipse cx="200" cy="42.8" rx="199" ry="24" opacity="0.802"/><ellipse cx="200" cy="51.2" rx="199" ry="24" opacity="0.728"/><ellipse cx="200" cy="59.6" rx="199" ry="24" opacity="0.653"/><ellipse cx="200" cy="68" rx="199" ry="24" opacity="0.579"/><ellipse cx="200" cy="76.4" rx="199" ry="24" opacity="0.505"/><ellipse cx="200" cy="84.8" rx="199" ry="24" opacity="0.431"/><ellipse cx="200" cy="93.2" rx="199" ry="24" opacity="0.35700000000000004"/><ellipse cx="200" cy="101.6" rx="199" ry="24" opacity="0.282"/><ellipse cx="200" cy="110" rx="199" ry="24" opacity="0.20800000000000002"/><ellipse cx="200" cy="118.4" rx="199" ry="24" opacity="0.134"/><ellipse cx="200" cy="126.8" rx="199" ry="24" opacity="0.06"/></svg>
+      <p class="label">In Silico<span>Coming soon</span></p>
+      <h2>Where a graft seals, in numbers</h2>
+      <p>Turning the length, width and angle of an artery into something a computer can compare.</p>
+      </div>
+    </article>
+    <article class="post" data-section="practice">
+      <div class="cover practice"><canvas data-art="pair" aria-hidden="true"></canvas></div>
+      <div class="words">
+      <svg class="orbit" viewBox="0 0 400 154" aria-hidden="true"><ellipse cx="200" cy="26" rx="199" ry="24" opacity="0.95"/><ellipse cx="200" cy="34.4" rx="199" ry="24" opacity="0.8759999999999999"/><ellipse cx="200" cy="42.8" rx="199" ry="24" opacity="0.802"/><ellipse cx="200" cy="51.2" rx="199" ry="24" opacity="0.728"/><ellipse cx="200" cy="59.6" rx="199" ry="24" opacity="0.653"/><ellipse cx="200" cy="68" rx="199" ry="24" opacity="0.579"/><ellipse cx="200" cy="76.4" rx="199" ry="24" opacity="0.505"/><ellipse cx="200" cy="84.8" rx="199" ry="24" opacity="0.431"/><ellipse cx="200" cy="93.2" rx="199" ry="24" opacity="0.35700000000000004"/><ellipse cx="200" cy="101.6" rx="199" ry="24" opacity="0.282"/><ellipse cx="200" cy="110" rx="199" ry="24" opacity="0.20800000000000002"/><ellipse cx="200" cy="118.4" rx="199" ry="24" opacity="0.134"/><ellipse cx="200" cy="126.8" rx="199" ry="24" opacity="0.06"/></svg>
+      <p class="label">In Practice<span>Coming soon</span></p>
+      <h2>Same diagnosis, different arteries</h2>
+      <p>Two people can share a condition and still need very different plans.</p>
+      </div>
+    </article>
+    <article class="post" data-section="practice">
+      <div class="cover practice"><canvas data-art="five" aria-hidden="true"></canvas></div>
+      <div class="words">
+      <svg class="orbit" viewBox="0 0 400 154" aria-hidden="true"><ellipse cx="200" cy="26" rx="199" ry="24" opacity="0.95"/><ellipse cx="200" cy="34.4" rx="199" ry="24" opacity="0.8759999999999999"/><ellipse cx="200" cy="42.8" rx="199" ry="24" opacity="0.802"/><ellipse cx="200" cy="51.2" rx="199" ry="24" opacity="0.728"/><ellipse cx="200" cy="59.6" rx="199" ry="24" opacity="0.653"/><ellipse cx="200" cy="68" rx="199" ry="24" opacity="0.579"/><ellipse cx="200" cy="76.4" rx="199" ry="24" opacity="0.505"/><ellipse cx="200" cy="84.8" rx="199" ry="24" opacity="0.431"/><ellipse cx="200" cy="93.2" rx="199" ry="24" opacity="0.35700000000000004"/><ellipse cx="200" cy="101.6" rx="199" ry="24" opacity="0.282"/><ellipse cx="200" cy="110" rx="199" ry="24" opacity="0.20800000000000002"/><ellipse cx="200" cy="118.4" rx="199" ry="24" opacity="0.134"/><ellipse cx="200" cy="126.8" rx="199" ry="24" opacity="0.06"/></svg>
+      <p class="label">In Practice<span>Coming soon</span></p>
+      <h2>Five questions to ask about your scan</h2>
+      <p>Useful things to raise with your care team when the results come back.</p>
+      </div>
+    </article>
+    <article class="post" data-section="silico">
+      <div class="cover silico"><canvas data-art="valve" aria-hidden="true"></canvas></div>
+      <div class="words">
+      <svg class="orbit" viewBox="0 0 400 154" aria-hidden="true"><ellipse cx="200" cy="26" rx="199" ry="24" opacity="0.95"/><ellipse cx="200" cy="34.4" rx="199" ry="24" opacity="0.8759999999999999"/><ellipse cx="200" cy="42.8" rx="199" ry="24" opacity="0.802"/><ellipse cx="200" cy="51.2" rx="199" ry="24" opacity="0.728"/><ellipse cx="200" cy="59.6" rx="199" ry="24" opacity="0.653"/><ellipse cx="200" cy="68" rx="199" ry="24" opacity="0.579"/><ellipse cx="200" cy="76.4" rx="199" ry="24" opacity="0.505"/><ellipse cx="200" cy="84.8" rx="199" ry="24" opacity="0.431"/><ellipse cx="200" cy="93.2" rx="199" ry="24" opacity="0.35700000000000004"/><ellipse cx="200" cy="101.6" rx="199" ry="24" opacity="0.282"/><ellipse cx="200" cy="110" rx="199" ry="24" opacity="0.20800000000000002"/><ellipse cx="200" cy="118.4" rx="199" ry="24" opacity="0.134"/><ellipse cx="200" cy="126.8" rx="199" ry="24" opacity="0.06"/></svg>
+      <p class="label">In Silico<span>Coming soon</span></p>
+      <h2>Sketching a heart valve with maths</h2>
+      <p>Two rings and a few curves: the first steps towards a structural heart model.</p>
+      </div>
+    </article>
+    <p class="none" hidden>No posts match that search.</p>
+  </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <a class="home" href="index.html">Toralis Labs</a>
+  <span>All rights reserved 2026</span>
+  <a href="mailto:hello@toralislabs.com">hello@toralislabs.com</a>
+</footer>
+<script src="blog.js"></script>
+</body>
+</html>

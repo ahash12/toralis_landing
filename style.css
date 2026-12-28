@@ -1,0 +1,305 @@
+:root{
+  --ink:#0b0d0d; --muted:#a9acab; --page:#e9edef;--slate:#0f1528; /* the light page; landing.js also has it as rgb(233 237 239) */ --card:#f4f6f7; --fill:#d9dfe2; --blue:#1f6fe0;
+  /* Headings in Inter Tight, everything else in Inter. Both load from Google Fonts in index.html. */
+  --head:"Inter Tight",Inter,"Helvetica Neue",Arial,sans-serif;
+  --body:Inter,"Helvetica Neue",Arial,sans-serif;
+  --pad:clamp(20px,3.5vw,64px); --barh:84px;
+}
+*{box-sizing:border-box;margin:0}
+html{background:#04050f}
+body{font:400 1rem/1.55 var(--body);color:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid currentColor;outline-offset:5px;border-radius:3px}
+
+/* Menu bar. On the landing photo it is part of the page: links on the right, a hairline under it, and it scrolls away.
+   Once the page is white (.stuck) it drops down as one piece of grey glass with the links in the exact centre. */
+.bar{position:absolute;z-index:5;top:0;left:0;right:0;height:64px;padding:0 var(--pad);display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:30px;border-bottom:1px solid rgb(255 255 255/.2);font-size:.8125rem}
+.logo{justify-self:start;display:flex;align-items:center}
+.logo img{display:block;height:17px;width:auto}
+nav{display:flex;align-items:center;gap:30px}
+nav a,nav button,.contact{display:flex;align-items:center;height:32px;border-radius:5px;transition:opacity .15s,background .15s}
+nav a:hover,nav button:hover,.contact:hover{opacity:.6}
+nav button{padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+nav button svg{width:12px;margin-left:5px;fill:none;stroke:currentColor;stroke-width:1.4;transition:transform .2s}
+.group{position:relative}
+.group.show button svg{transform:rotate(180deg)}
+/* the clear strip above each dropdown keeps it open while the pointer crosses the gap */
+.sub{position:absolute;top:100%;left:-18px;min-width:212px;margin-top:14px;padding:6px;background:#5a6a71;border:1px solid rgb(255 255 255/.3);border-radius:8px;box-shadow:0 18px 40px rgb(8 16 30/.2);white-space:nowrap;visibility:hidden;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}
+.sub::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px}
+.group.show .sub{visibility:visible;opacity:1;transform:none}
+nav .sub a,.stuck nav .sub a{height:38px;padding:0 12px}
+nav .sub a:hover{opacity:1;background:rgb(255 255 255/.18)}
+.stuck .sub{left:0}
+nav .in-menu,.contact svg{display:none}
+.contact svg{width:14px;margin-left:8px;fill:none;stroke:currentColor;stroke-width:1.4}
+.toggle{display:none;justify-self:end;place-content:center;gap:6px;width:46px;height:36px;margin-right:-14px;padding:0;background:none;border:0;color:inherit;cursor:pointer}
+.toggle i{display:block;width:18px;height:1.5px;background:currentColor;transition:transform .2s}
+.open .toggle i:first-child{transform:translateY(3.75px) rotate(45deg)}
+.open .toggle i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+
+.stuck{position:fixed;top:12px;left:50%;right:auto;width:min(1060px,100% - 24px);height:54px;padding:0 8px;font-size:.90625rem;margin-left:calc(min(1060px,100% - 24px)/-2);grid-template-columns:1fr auto 1fr;column-gap:8px;border:1px solid rgb(255 255 255/.3);border-radius:8px;font-weight:500;
+  background:linear-gradient(100deg,rgb(86 100 106/.88),rgb(98 110 114/.86) 45%,rgb(80 95 104/.88));-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 12px 32px rgb(20 34 44/.16),inset 0 1px rgb(255 255 255/.16);animation:drop .5s cubic-bezier(.2,1.15,.35,1)}
+.leave{animation:lift .22s ease-in forwards}
+@keyframes drop{from{transform:translateY(-64px)}}
+@keyframes lift{to{transform:translateY(-64px)}}
+.stuck .logo{padding-left:12px}
+.stuck .logo img{height:18px}
+.stuck nav{gap:2px}
+.stuck nav a,.stuck nav button,.stuck .contact{height:38px;padding:0 clamp(10px,1.2vw,16px)}
+.stuck nav a:hover,.stuck nav button:hover,.stuck .contact:hover{opacity:1;background:rgb(255 255 255/.18)}
+.stuck .contact{justify-self:end}
+.stuck .contact svg{display:block}
+
+.track{height:620vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#04050f}
+.photo{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
+.scan{opacity:0}
+.shade{position:absolute;inset:0;background:linear-gradient(rgb(4 5 15/.86),rgb(4 5 15/.5) 70px,transparent 170px),linear-gradient(95deg,rgb(4 5 15/.5) 20%,transparent 52%)}
+.dim{position:absolute;inset:0;background:#04050f;opacity:0}
+.white{position:absolute;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.beam{position:absolute;left:0;top:0;height:2px;opacity:0;background:linear-gradient(90deg,transparent,#bfeaff 22%,#fff 50%,#bfeaff 78%,transparent);box-shadow:0 0 22px 5px rgb(90 190 255/.55)}
+
+.hero{position:absolute;inset:0}
+.lead{position:absolute;left:var(--pad);top:calc(64px + 2.6vh);max-width:21rem;font-size:clamp(.9375rem,1.05vw,1.1875rem);line-height:1.42;color:rgb(255 255 255/.86);text-wrap:pretty}
+h1,h2{font-family:var(--head);font-weight:500;letter-spacing:-.015em;line-height:1.03}
+h1{position:absolute;left:var(--pad);bottom:12.5vh;font-size:clamp(2.5rem,4.8vw,6.2rem)}
+
+.map{position:absolute;inset:0;color:var(--ink);visibility:hidden}
+h2{position:absolute;left:var(--pad);top:calc(var(--barh) + 4.6vh);font-size:clamp(2.25rem,3.7vw,4.8rem)}
+h2 span{display:block;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,var(--ink) calc(var(--k,0)*1% - 22%),var(--blue) calc(var(--k,0)*1% - 6%),var(--muted) calc(var(--k,0)*1%));padding-bottom:.08em}
+.intro{position:absolute;left:57%;top:calc(var(--barh) + 4.9vh);width:min(36rem,calc(43% - var(--pad)));font-size:clamp(1rem,1.18vw,1.3rem);line-height:1.5;color:#434947}
+.intro p+p{margin-top:.6em}
+.card{position:absolute;right:var(--pad);bottom:clamp(20px,4.4vh,48px);width:clamp(250px,22vw,400px);height:55vh;border-radius:32px;background:var(--card);overflow:hidden}
+.card>*{position:absolute;z-index:1}
+h3{left:26px;top:24px;font:500 1.0625rem/1.3 var(--body)}
+.wave{inset:0;width:100%;height:100%;fill:var(--fill);z-index:0}
+.scale{right:26px;top:19%;height:50%;width:28px;background:
+  linear-gradient(#a9aeb0,#a9aeb0) bottom/18px 1px no-repeat,
+  repeating-linear-gradient(#b7bcbe 0 1px,transparent 1px 5%) center/10px 100% no-repeat}
+.ring,.knob{position:absolute;left:50%;width:22px;height:22px;margin:-11px;border-radius:50%}
+.ring{top:0;border:1.5px solid #b7bcbe}
+.ring::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#b7bcbe}
+.knob{background:#fff;border:1.5px solid #3f4547}
+.figure{left:24px;bottom:20px;font-family:var(--head);line-height:.86;letter-spacing:-.03em;color:#5f6567}
+.figure b{font-weight:500;font-size:clamp(3.75rem,5.6vw,6.5rem);font-variant-numeric:tabular-nums}
+.figure small{font-size:1.125rem;margin-left:7px;letter-spacing:0}
+.state{right:26px;bottom:21px;font-size:.8125rem;line-height:1.3}
+
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;font-size:.875rem;font-weight:500;white-space:nowrap}
+.pin::before{content:"";position:absolute;left:0;top:0;width:1px;height:var(--h);background:var(--ink);transform:translate(0,0)}
+.pin i{position:absolute;left:0;top:0;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--ink)}
+.pin span{position:absolute;left:-16px;top:var(--h);display:flex;align-items:center;gap:8px}
+.pin.up::before{top:auto;bottom:0}
+.pin.up span{top:auto;bottom:var(--h)}
+.pin em{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:.8125rem}
+.pin.flip span{left:auto;right:-16px;flex-direction:row-reverse}
+
+/* Scan to digital twin to everyone (twin.js) */
+.twin{position:relative;height:1810vh}
+.twin .stage{background:var(--page)}
+.step{position:absolute;left:var(--pad);top:52%;width:min(33rem,38vw);opacity:0;visibility:hidden}
+.step h2,.audience h2{position:static;text-wrap:balance}
+.step>p{text-wrap:pretty;margin-top:1.3em;max-width:27rem;font-size:clamp(1rem,1.18vw,1.3rem);line-height:1.5;color:rgb(255 255 255/.74)}
+.tally{margin-top:clamp(20px,4vh,44px)}
+.count{font-family:var(--head);line-height:.9;letter-spacing:-.03em;color:#dfe4e7}
+.count b{font-weight:500;font-size:clamp(3rem,4.6vw,5.4rem);font-variant-numeric:tabular-nums}
+.count small{margin-left:9px;font-size:1.125rem;letter-spacing:0}
+.tally ul{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;padding:0;list-style:none;font-size:.875rem;font-weight:500}
+.tally li{display:flex;align-items:center;gap:8px}
+.tally li::before{content:"";width:9px;height:9px;border-radius:50%;background:#4f9bed}
+.tally li:nth-child(2)::before{background:#ed913d}
+.tally li:nth-child(3)::before{background:#78858f}
+.note{margin-top:12px;font-size:.8125rem;color:rgb(255 255 255/.6)}
+.tags .pin{--ink:#fff;opacity:0}
+.tags .pin em{color:#0b0d0d}
+
+/* Risk factors: three measurements, and a circle of ticks round the patient's portrait with a third for each */
+.dial{position:absolute;inset:0;width:100%;height:100%;opacity:0;overflow:visible;pointer-events:none}
+.f0{--c:#fff}.f1{--c:#ed913d}.f2{--c:#4f9bed}
+.tick{--lit:0;stroke:color-mix(in srgb,var(--c) calc(var(--lit)*100%),rgb(255 255 255/.14))}
+.fine{stroke:rgb(255 255 255/.3);stroke-width:1}
+.compare{width:min(34rem,42vw)}
+.risks{display:flex;gap:clamp(16px,2vw,32px);margin-top:clamp(28px,5.5vh,56px);padding:0;list-style:none}
+.risks li{display:grid;grid-template-columns:auto auto;column-gap:11px;align-items:end;opacity:0}
+.risks i{grid-row:1/3;align-self:stretch;width:13px;background:repeating-linear-gradient(90deg,var(--c) 0 1.5px,transparent 1.5px 3.8px)}
+.risks li>span{font-size:.875rem;line-height:1.25;color:rgb(255 255 255/.8);white-space:nowrap}
+.risks b{margin-top:7px;font:500 clamp(1.625rem,2.1vw,2.125rem)/1 var(--head,"Inter Tight"),sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.risks small{margin-left:3px;font-size:.55em;font-weight:400;letter-spacing:0;color:rgb(255 255 255/.65)}
+
+/* The patient's panel, on the right: his portrait inside the circle of ticks, his aneurysm small beside it (drawn on the canvas, so the panel stays see-through), and the results, which fill in one by one (--in goes from 0 to 1) */
+.patient{position:absolute;right:var(--pad);top:calc(var(--barh) + 6px);bottom:18px;margin-block:auto;width:min(43rem,47vw);height:fit-content;padding:clamp(18px,2vw,30px);display:grid;grid-template-columns:auto 1fr;column-gap:clamp(8px,1.4vw,24px);border-radius:24px;overflow:hidden;opacity:0;visibility:hidden}
+.portrait{position:relative;width:min(24vw,41vh,23rem);aspect-ratio:1}
+.portrait img{position:absolute;inset:10.5%;width:79%;height:79%;border-radius:50%;object-fit:cover}
+.patient>:not(.model){position:relative;z-index:1}
+.model{position:relative;margin:2% 0;border:1px solid rgb(255 255 255/.2);box-shadow:0 0 0 200vmax rgb(126 158 226/.075);font-size:.75rem;line-height:1;color:rgb(255 255 255/.8)} /* a workstation window onto the canvas; its spread shadow is the panel's own tint */
+.model b{position:absolute;font-weight:500}
+.model b:nth-child(1){top:7px;left:50%;padding:3px 5px;border:1px solid rgb(255 255 255/.7);transform:translateX(-50%)}
+.model b:nth-child(2){left:8px;top:50%}
+.model b:nth-child(3){right:20px;top:50%}
+.model span{position:absolute;left:8px;top:11px}
+.rule{position:absolute;right:7px;top:50%;width:7px;height:calc(var(--cm,10px)*10 + 1px);transform:translateY(-50%);border-right:1px solid rgb(255 255 255/.6);background:repeating-linear-gradient(rgb(255 255 255/.6) 0 1px,transparent 1px var(--cm,10px))} /* 10 cm, at the scale of the model */
+.who{grid-column:1/-1;margin-top:clamp(12px,2.2vh,22px);font:500 clamp(1.25rem,1.75vw,1.75rem)/1.15 var(--head);letter-spacing:-.015em;color:rgb(255 255 255/.72)}
+.who b{font-weight:500;color:#fff}
+.patient dl{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(20px,2.4vw,36px);margin:clamp(8px,1.6vh,16px) 0 0}
+.patient dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:clamp(6px,1.15vh,11px) 0;border-top:1px solid rgb(255 255 255/.14);font-size:clamp(.875rem,1.05vw,1rem);line-height:1.4}
+.patient dt{color:rgb(255 255 255/.76)}
+.patient dd{margin:0;font-weight:500;color:#a9d4ff;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:var(--in,0);transform:translateY(calc((1 - var(--in,0))*6px))}
+.patient .high{color:#f2a45c}
+.patient .note{grid-column:1/-1;margin-top:8px}
+
+/* Core focus areas: a line from the body to each name. Without room beside the body, the names join the text */
+.spot{position:absolute;left:0;top:0;opacity:0;color:#fff;white-space:nowrap}
+.spot::before{content:"";position:absolute;left:0;top:-.5px;width:var(--w);height:1px;background:#fff}
+.spot.left::before{left:auto;right:0}
+.spot i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff}
+.spot span{position:absolute;left:var(--w);top:-16px;display:flex;align-items:flex-start;gap:10px}
+.spot.left span{left:auto;right:var(--w);flex-direction:row-reverse;text-align:right}
+.spot em,.areas em{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#0b0d0d;font:500 .8125rem/1 var(--body)}
+.spot b,.areas b{padding-top:6px;font-weight:500;font-size:.875rem;line-height:1.35}
+.spot small,.areas small{display:block;font-size:.8125rem;font-weight:400;color:rgb(255 255 255/.68)}
+.areas{display:grid;gap:14px;margin-top:clamp(18px,4vh,40px);padding:0;list-style:none}
+.areas li{display:flex;gap:10px}
+/* this section is on the light page, so its text and labels are dark */
+.focus h2{color:var(--ink)}
+.focus>p{color:#3d464d}
+.focus .areas,.spot{color:var(--ink)}
+.spot::before,.spot i{background:var(--ink)}
+.spot em,.areas em{background:var(--ink);color:#fff}
+.spot small,.areas small{color:#535d64}
+/* specialty cards: each fills in as its area lights up on the body (--on goes from 0 to 1 in twin.js) */
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:34vw;margin-top:clamp(22px,4.4vh,44px);padding:0;list-style:none}
+.fields li{--on:0;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:104px;padding:12px 11px 10px;border:1px solid rgb(11 13 13/.24);border-radius:12px;overflow:hidden;color:color-mix(in srgb,#fff calc(var(--on)*100%),#3d464d)}
+.fields li::before{content:"";position:absolute;inset:-1px;background:#10151d;opacity:var(--on)}
+.fields b,.fields small{position:relative}
+.fields b{font-weight:500;font-size:clamp(.75rem,.92vw,1rem);line-height:1.3}
+.fields small{display:flex;gap:7px;min-height:1.3em;font-size:.75rem;font-weight:500;color:#c3cbd1}
+.fields i{font-style:normal}
+.twin:not(.compact) .areas{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.compact .spot b{display:none}
+.tight .spot.left b{width:8.6rem;white-space:normal}
+
+/* Who it is for, and the footer */
+.audience{padding:clamp(90px,17vh,190px) var(--pad) clamp(24px,4.5vh,56px);position:relative;z-index:2;color:#fff}
+.audience>*{position:relative;z-index:1}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4.4vw,80px);margin-top:clamp(44px,9vh,100px)}
+.paths>div{display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid rgb(255 255 255/.2);padding-top:22px}
+.paths h3{font:500 clamp(1.375rem,1.75vw,2rem)/1.2 var(--head);letter-spacing:-.01em}
+.paths p{max-width:23rem;margin:12px 0 30px;color:rgb(255 255 255/.74);text-wrap:pretty}
+.paths a,.foot a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.paths a{margin-top:auto;font-weight:500}
+.paths a:hover,.foot a:hover{color:#8cc0fa}
+/* The ending: navy eases into black while the dots become the mark (ending.js) */
+.close-in{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;background:linear-gradient(#04050f,#05070f 12%,#080c19 38%,#0c1221 68%,var(--slate) 92%)} /* one blend, from the black above down to the navy footer */
+.close-in::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .022 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)} /* a fine grain that keeps the dark shades from showing steps. It fades in, so there is no edge at the top */
+.close.pinned::after{content:"";display:block;height:135vh;height:135svh} /* extra scroll while the ending plays in place */
+.close.pinned .close-in{position:sticky;top:var(--pin)}
+.finale{position:relative;z-index:1;height:54vh;height:54svh;min-height:340px}
+.finale canvas{top:-5vh;height:calc(100% + 5vh);pointer-events:none}
+.mark{position:absolute;left:50%;top:55%;width:clamp(190px,36vh,360px);aspect-ratio:1;transform:translate(-50%,-50%)}
+.mark-flat{position:absolute;left:5.33%;top:6.50%;width:89.33%;height:68.01%;background:url(toralis-labs-white.png) 0.32% 50.00%/508.39% 101.69% no-repeat;opacity:0}
+.mark img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.foot{position:relative;display:grid;grid-template-columns:1fr auto 1fr;gap:20px;padding:30px var(--pad) 34px;border-top:1px solid rgb(255 255 255/.12);color:#fff;font-size:.9375rem}
+.foot a{justify-self:start}
+.foot span{color:rgb(255 255 255/.74)}
+.foot a:last-child{justify-self:end}
+
+/* Loading screen: spikes, the light behind them, and the name are three layers, so the light can flash on its own */
+.loading{overflow:hidden;background:#000}
+.loader{display:none}
+.loading .loader,.loader.out{position:fixed;z-index:20;inset:0;display:grid;place-items:center;overflow:hidden;background:#000}
+.lockup{position:relative;width:clamp(220px,27.3vw,493px);aspect-ratio:693.7/120}
+.lockup img{position:absolute;display:block;opacity:0}
+.light,.spikes{left:-1.43%;top:-6.5%;width:25.07%}
+.word{left:26.24%;top:23.33%;width:73.76%}
+.go .spikes,.go .word{animation:show .3s ease-out both}
+.go .light{animation:flash .6s ease-in-out infinite}
+.loader.out{opacity:0;pointer-events:none;transition:opacity .5s ease}
+@keyframes flash{0%,100%{opacity:.06}45%,55%{opacity:1}}
+@keyframes show{to{opacity:1}}
+
+@media (max-width:900px){
+  .toggle{display:grid}
+  .contact{display:none}
+  nav .in-menu{display:flex}
+  .bar,.stuck{grid-template-columns:1fr auto}
+  .stuck{padding:0 4px}
+  .stuck .toggle{margin:0}
+  nav{position:absolute;top:calc(100% + 6px);left:12px;right:12px;flex-direction:column;align-items:stretch;padding:6px;font-size:1rem;font-weight:500;background:#5a6a71;border:1px solid rgb(255 255 255/.3);border-radius:8px;box-shadow:0 18px 40px rgb(8 16 30/.2);visibility:hidden;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}
+  nav,.stuck nav{gap:0}
+  .stuck nav{left:-1px;right:-1px}
+  .open nav{visibility:visible;opacity:1;transform:none}
+  nav a,.stuck nav a,nav .sub a,.stuck nav .sub a{height:44px;padding:0 14px}
+  /* on phones each group is a small heading with its pages listed under it */
+  nav button,.stuck nav button{height:34px;padding:6px 14px 0;font-size:.8125rem;opacity:.72;cursor:default}
+  nav button svg{display:none}
+  .sub{position:static;margin:0 0 6px;padding:0 0 6px;background:none;border:0;border-bottom:1px solid rgb(255 255 255/.18);border-radius:0;box-shadow:none;visibility:inherit;opacity:1;transform:none;transition:none}
+  .sub::before{display:none}
+  .shade{background:linear-gradient(rgb(4 5 15/.9) 12%,rgb(4 5 15/.72) 30%,transparent 52%)}
+  h1{bottom:max(28px,5vh)}
+  .lead{max-width:min(21rem,80vw)}
+  .hero::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:30vh;background:linear-gradient(transparent,rgb(4 5 15/.82) 45%)}
+  .intro{left:var(--pad);right:var(--pad);width:auto;max-width:34rem;top:calc(var(--barh) + 4.6vh + 6.2rem)}
+  .card{left:var(--pad);right:var(--pad);width:auto;height:clamp(150px,23vh,230px);border-radius:26px}
+  .scale{top:12%;height:76%}
+  .state{right:auto;left:26px;top:50px;bottom:auto;color:#5d6261}
+}
+@media (max-width:600px){
+  h2{top:88px;font-size:6.9vw}
+  .intro{top:calc(88px + 17.5vw);font-size:.9375rem;line-height:1.42}
+}
+@media (max-width:900px){
+  .step{top:calc(var(--barh) + 3vh);width:auto;right:var(--pad);max-width:34rem}
+  .step>p{margin-top:.9em}
+  .tally{margin-top:14px}
+  .compare{width:auto}
+  .risks{margin-top:22px}
+  .patient{left:var(--pad);top:auto;width:auto;max-width:34rem;margin-inline:auto;padding:14px 16px;border-radius:20px}
+  .portrait{width:min(42vw,25vh)}
+  .areas{grid-template-columns:1fr 1fr;margin-top:18px;gap:12px 14px}
+  .fields{max-width:none;margin-top:18px}
+  .fields li{min-height:76px}
+  .fields b{font-size:.875rem}
+  .tally ul{margin-top:10px;gap:4px 16px}
+  .note{margin-top:6px}
+  .paths{grid-template-columns:1fr;gap:44px}
+  .paths p{margin-bottom:18px}
+}
+@media (max-width:600px){
+  .step{top:88px}
+  .step h2,.audience h2{font-size:8vw}
+  .step>p{font-size:.9375rem;line-height:1.42}
+  .count b{font-size:2.5rem}
+  .areas em,.spot em{width:26px;height:26px;font-size:.75rem}
+  .risks{justify-content:space-between;gap:10px}
+  .risks li{column-gap:9px}
+  .risks li>span{width:min-content;white-space:normal;font-size:.8125rem}
+  .spot span{top:-13px}
+  .areas li{gap:8px}
+  .areas b{padding-top:3px;font-size:.8125rem;line-height:1.3}
+  .areas small{display:none}
+  .areas{margin-top:14px;gap:8px 14px}
+  .areas li{align-items:center}
+  .areas li b{padding-top:0}
+  .fields{grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+  .fields li{min-height:0;padding:8px 10px;border-radius:9px}
+  .fields b{font-size:.75rem}
+  .fields small{display:none}
+  .tally ul{font-size:.8125rem}
+  .foot{grid-template-columns:1fr;gap:10px;justify-items:center;text-align:center}
+  .foot a,.foot a:last-child{justify-self:center}
+}
+@media (min-width:901px){.compact .fields{grid-template-columns:1fr 1fr}.compact .fields li{min-height:0;gap:6px;padding:9px 11px}.compact .areas{gap:8px;margin-top:20px}.compact .fields{margin-top:18px}}
+@media (max-width:600px) and (max-height:800px){.focus>p{display:none}}
+@media (max-width:600px) and (max-height:700px){.step{top:80px}.areas{margin-top:10px;gap:5px 12px}.areas b{font-size:.75rem;line-height:1.2}.areas em{width:24px;height:24px}.fields{margin-top:9px;gap:5px}.fields li{padding:5px 9px}}
+@media (max-width:420px){h1{font-size:9.4vw}}
+@media (prefers-reduced-motion:reduce){.stuck{animation:none}.go .light{animation:show .3s both}}
+@media (max-width:1180px){.patient dl{grid-template-columns:1fr}.patient dl div{padding-block:clamp(4px,.75vh,8px)}}
+@media (max-width:600px){
+  .compare>p{margin-top:.6em}
+  .risks{margin-top:14px}
+  .patient .note{margin-top:4px;font-size:.75rem}
+  .patient dl div{padding-block:4px}
+  .patient .who{font-size:1.0625rem}
+}
+@media (max-width:600px) and (max-height:700px){.compare>p{display:none}.portrait{width:22vh}.model b:nth-child(-n+3){font-size:.6875rem}}
