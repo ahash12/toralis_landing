@@ -183,9 +183,13 @@ h3{left:26px;top:24px;font:500 1.0625rem/1.3 var(--body)}
 .tight .spot.left b{width:8.6rem;white-space:normal}
 
 /* Who it is for, and the footer */
-.audience{padding:clamp(90px,17vh,190px) var(--pad) clamp(24px,4.5vh,56px);position:relative;z-index:2;color:#fff}
+/* The photo sits between the heading and the columns: --wide is its width, --gap the space left for the hands, --mid the height of the hands' centre. It melts into the page's own navy above and below. */
+.close{--wide:max(100vw,120vh);--top:clamp(90px,17vh,190px);--gap:min(var(--wide)*.235,40vh,max(150px,100vh - 455px));--mid:calc(var(--top) + clamp(40px,4vw,76px) + var(--gap) - var(--wide)*.127)}
+.hands{position:absolute;z-index:0;top:0;left:0;right:0;height:calc(var(--mid) + var(--wide)*.27);overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(transparent,rgb(0 0 0/.05) 7%,rgb(0 0 0/.2) 15%,rgb(0 0 0/.55) 26%,rgb(0 0 0/.86) 35%,#000 43%,#000 58%,rgb(0 0 0/.8) 66%,rgb(0 0 0/.34) 78%,rgb(0 0 0/.08) 91%,transparent);mask:linear-gradient(transparent,rgb(0 0 0/.05) 7%,rgb(0 0 0/.2) 15%,rgb(0 0 0/.55) 26%,rgb(0 0 0/.86) 35%,#000 43%,#000 58%,rgb(0 0 0/.8) 66%,rgb(0 0 0/.34) 78%,rgb(0 0 0/.08) 91%,transparent)}
+.hands img{position:absolute;left:50%;top:calc(var(--mid) - var(--wide)*.39);width:var(--wide);max-width:none;height:auto;transform:translateX(-50%)}
+.audience{padding:var(--top) var(--pad) clamp(24px,4.5vh,56px);position:relative;z-index:2;color:#fff}
 .audience>*{position:relative;z-index:1}
-.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4.4vw,80px);margin-top:clamp(44px,9vh,100px)}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4.4vw,80px);margin-top:var(--gap)}
 .paths>div{display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid rgb(255 255 255/.2);padding-top:22px}
 .paths h3{font:500 clamp(1.375rem,1.75vw,2rem)/1.2 var(--head);letter-spacing:-.01em}
 .paths p{max-width:23rem;margin:12px 0 30px;color:rgb(255 255 255/.74);text-wrap:pretty}
@@ -265,6 +269,7 @@ h3{left:26px;top:24px;font:500 1.0625rem/1.3 var(--body)}
   .fields b{font-size:.875rem}
   .tally ul{margin-top:10px;gap:4px 16px}
   .note{margin-top:6px}
+  .close{--wide:max(150vw,70vh);--gap:calc(var(--wide)*.255)}
   .paths{grid-template-columns:1fr;gap:44px}
   .paths p{margin-bottom:18px}
 }
