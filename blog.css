@@ -17,6 +17,10 @@
 .circling{transition:transform 1.3s cubic-bezier(.22,.8,.24,1)}
 .sweep{opacity:0}
 .figure-art .dot{fill:#fff;stroke:none}
+/* a thin line above and below the title */
+.ruled{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(26px,4.4vh,40px) 0}
+.ruled::before,.ruled::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgb(255 255 255/.55);transform-origin:0 0}
+.ruled::after{top:auto;bottom:0}
 .title h1{font-size:clamp(2.375rem,4.4vw,4.125rem);line-height:1.04;letter-spacing:-.03em}
 .lead-in{margin-top:.7em;font:400 clamp(1.0625rem,1.25vw,1.1875rem)/1.45 var(--serif);color:rgb(255 255 255/.82);text-wrap:pretty}
 
@@ -24,6 +28,7 @@
 .veil{display:none;position:fixed;inset:0;z-index:5;background:var(--tone)}
 .opening{background:#0f1528}
 .opening .veil{display:block}
+.opening .ruled::before,.opening .ruled::after{transform:scaleX(0)}
 .opening .title-in{position:relative;z-index:6}
 .opening .title-in h1,.opening .lead-in,.opening .bar,.opening .figure-art{opacity:0}
 .opening .figure-art>path,.opening .figure-art g path{visibility:hidden}

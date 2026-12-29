@@ -118,6 +118,7 @@ fromHash(); addEventListener('resize', covers);
   // the outer circle's own dots and the dotted arcs keep circling until the drawing has landed
   all$('.circling').forEach((n, i) => run(n, [{ transform: `rotate(${i ? 400 : -400}deg)` }, { transform: 'rotate(0deg)' }], { duration: 3500, easing: 'cubic-bezier(.3,.3,.2,1)' }));
   all$('.circling .dot,.dots').forEach(n => run(n, [{ opacity: 0, visibility: 'visible' }, { opacity: 1, visibility: 'visible' }], { delay: 500, duration: 600 }));
+  ['::before', '::after'].forEach((pseudoElement, i) => run($('.ruled'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { pseudoElement, delay: 2600 + i * 120, duration: 1100 })); // the lines draw across
   run($('.title h1'), [{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { delay: 2700, duration: 900 });
   run($('.lead-in'), [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { delay: 2820, duration: 900 });
   run(bar, [{ opacity: 0 }, { opacity: 1 }], { delay: 2750, duration: 700 });

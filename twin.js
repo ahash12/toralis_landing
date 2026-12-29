@@ -9,8 +9,10 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 // Scroll timeline, 0 to 1 across the pinned section. Change timings here.
 const T = { dark: [0, .085], scan: [.06, .12], mark: [.175, .275], lift: [.32, .455], body: [.425, .545], whole: [.585, .685], crowd: [.685, .905], sort: [.885, .955] };
 const TEXT = [[.075, .115, .165, .185], [.19, .22, .325, .345], [.40, .44, 2, 3]]; // in, shown, leaving, gone. Later texts fade in with their own section
-const RISK = { from: .29079, to: .50132, enter: .187, first: .217, each: .101, card: .54, leave: .875 }; // before the focus areas, the camera goes back to the aneurysm, now as a CT rendering: one risk factor lights up after another, then the rows of the patient's panel fill in
-const HOLD = { at: .585, from: .50132, to: .79371, enter: .2, leave: .8 }; // the body waits here for the focus areas: that section fades in until 'enter', and the next one fades in from 'leave'
+const RISK = { from: 0.2624, to: 0.49987, enter: 0.3496, first: 0.3736, each: 0.0808, card: 0.632, leave: 0.9 }; // before the focus areas, the red dots spread out into the shape of the arteries and turn into a CT rendering (FORM): one risk factor lights up after another, then the rows of the patient's panel fill in
+const FORM = { spread: [.03, .46], colour: [.42, .60], solid: [.54, .74], camera: [.10, .92], panel: [.80, 1] }; // within the way in: the dots spread while still red, take on the colour of the rendering, the rendering comes through them, the camera settles, the panel appears
+const END = 0.94987; // from here to the bottom the section only darkens, from the light page to the black below it
+const HOLD = { at: .585, from: 0.49987, to: 0.76372, enter: .2, leave: .8 }; // the body waits here for the focus areas: that section fades in until 'enter', and the next one fades in from 'leave'
 const PEOPLE = 2400, FITS = .52, CHANGE = .66; // illustrative split: fits today, then fits with a design change, then neither
 const PAGE = [233, 237, 239], MID = [92, 103, 112], DARK = [4, 5, 15]; // page colours: light, the grey it passes through, and black
 
@@ -51,7 +53,7 @@ function layRing() {
   ring = { ...at(face), r: face.offsetWidth / 2.16 }; aim = { ...at(scan), r: Math.min((scan.offsetHeight - 32) / 2.36, scan.offsetWidth / 1.42) }; aim.y += 10 + aim.r * .02;
   view = [panel.offsetLeft + scan.offsetLeft, H - panel.offsetTop - scan.offsetTop - scan.offsetHeight, scan.offsetWidth, scan.offsetHeight]; scan.style.setProperty('--cm', aim.r * 7.6 / 100 + 'px');
   const N = EACH * 3, { x, y, r } = ring, line = (k, a, b) => { const t = (k / N * 2 - .5) * Math.PI - Math.PI / 3, c = Math.cos(t), d = Math.sin(t); return `M${(x + c * r * a).toFixed(1)} ${(y + d * r * a).toFixed(1)}L${(x + c * r * b).toFixed(1)} ${(y + d * r * b).toFixed(1)}`; };
-  ticks.forEach((row, i) => row.forEach((n, j) => { n.setAttribute('d', line(i * EACH + j + .5, .885, 1)); n.style.strokeWidth = r * .03; })); // the first third starts at the upper left
+  ticks.forEach((row, i) => row.forEach((n, j) => { n.setAttribute('d', line(i * EACH + j + .5, .90, 1)); n.style.strokeWidth = Math.max(1.1, r * .0095); })); // the first third starts at the upper left
   let d = ''; for (let k = 0; k < N; k++) d += line(k + .5, 1.035, 1.07); fine.setAttribute('d', d);
 }
 
@@ -85,7 +87,7 @@ function camera(p, time, near) {
     o.at = at.map((v, i) => mix(v, [0, 1.058, .014][i], near)); o.x = mix(o.x, aim.x, near); o.y = mix(o.y, aim.y, near); }
   return o;
 }
-const field = () => W <= 900 ? { x: W * .5, y: H * .755, r: Math.min(W * .43, H * .205) } : { x: W * .715, y: H * .53, r: Math.min(W * .235, H * .375) };
+const field = () => W <= 600 && H <= 700 ? { x: W * .5, y: H * .815, r: H * .168 } : W <= 900 ? { x: W * .5, y: H * .755, r: Math.min(W * .43, H * .205) } : { x: W * .715, y: H * .53, r: Math.min(W * .235, H * .375) };
 const project = (q, o) => { const d = q.map((v, i) => v - o.at[i]), v = [0, 1, 2].map(i => o.R[i] * d[0] + o.R[3 + i] * d[1] + o.R[6 + i] * d[2]), k = o.S * o.D / (o.D - v[2]); return [o.x + v[0] * k, o.y - v[1] * k]; };
 
 // ---------- drawing
@@ -117,16 +119,18 @@ async function init(makeKit) {
   const nPts = pts.length / 10, vaoP = gl.createVertexArray(); gl.bindVertexArray(vaoP);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
   [[0, 3, 0], [1, 3, 12], [2, 4, 24]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 40, o); });
-  const dots = prog(COMMON + `uniform float mark,lift,tree,light,px,swell,dens;layout(location=0)in vec3 a;layout(location=1)in vec3 b;layout(location=2)in vec4 m;out vec4 c;
+  const dots = prog(COMMON + `uniform float mark,lift,tree,light,px,swell,dens,form,big,turn;layout(location=0)in vec3 a;layout(location=1)in vec3 b;layout(location=2)in vec4 m;layout(location=3)in vec4 d;layout(location=4)in vec3 n;out vec4 c;out float full;
 void main(){float k=smoothstep(0.,1.,clamp(lift*1.7-m.y*.7,0.,1.)),fly=sin(k*3.1416),al,on;vec3 p=mix(a,b,k),col;
 p+=fly*.022*vec3(sin(m.z*40.+k*5.),1.4*sin(m.y*57.+k*3.),cos(m.z*71.+k*4.));
 if(m.x<1.5){on=smoothstep(m.w-.05,m.w,mark*1.05);p+=(1.-on)*.012*vec3(sin(m.z*90.),0.,cos(m.y*90.));al=on*mix(step(m.y,.55),1.,k);vec3 q=vec3(${AAA.x},p.y,${AAA.z});p=mix(p,q+(p-q)*swell,k);}
 else{on=smoothstep(m.w-.12,m.w,tree*1.12)*smoothstep(0.,.04,tree);p+=(1.-on)*.03*vec3(sin(m.z*90.),cos(m.y*70.),sin(m.y*50.));al=on;}
-vec3 v=R*(p-piv);float near=clamp(.5+v.z/.075,0.,1.);
+float g=d.w<0.?0.:clamp(form*1.65-d.w*.65,0.,1.);g=g*g*(3.-2.*g);p=mix(p,d.xyz,g)+sin(g*3.1416)*.007*vec3(sin(m.z*44.),sin(m.y*61.),cos(m.z*73.));
+vec3 v=R*(p-piv);float near=clamp(.5+v.z/.075,0.,1.),face=dot(R*n,normalize(vec3(0,0,D)-v));
 col=m.x<.5?mix(vec3(1.,.20,.19),vec3(.86,.05,.09),light):m.x<1.5?mix(vec3(1.,.66,.58),vec3(.98,.32,.28),light):mix(vec3(.84,.15,.18),vec3(.74,.09,.13),light);
 al*=m.x<1.5?mix(1.,mix(.38,1.,near),k)*(m.x>.5?mix(.85,.10,k):1.)*mix(1.,step(m.z,dens),k):.8;
-gl_Position=proj(v);gl_PointSize=px*(m.x<1.5?1.:.86)*(.8+.4*m.z);c=vec4(col,al);}`, `#version 300 es
-precision highp float;uniform float light,solid;uniform vec4 lens;in vec4 c;out vec4 o;void main(){float r=length(gl_PointCoord-.5);float a=c.a*(1.-smoothstep(.36,.5,r))*mix(1.,1.-smoothstep(lens.z*.62,lens.z*.86,distance(gl_FragCoord.xy,lens.xy)),lens.w)*(1.-solid);if(a<.004)discard;o=vec4(c.rgb*a,a*mix(.72,1.,light));}`);
+float w=clamp(turn*1.5-d.w*.5,0.,1.);full=0.;if(d.w<0.)al*=1.-smoothstep(.05,.55,form);else{al=mix(al,smoothstep(-.12,.12,face),g);full=g;float lit=.40+.74*max(face,0.);col=mix(mix(col,vec3(.93,.17,.17)*lit*(.8+.4*m.y),g),mix(vec3(.63,.50,.34),vec3(.60,.41,.25),smoothstep(1.08,1.04,d.y))*lit*(.8+.4*m.y),w);}
+gl_Position=proj(v);gl_PointSize=mix(px*(m.x<1.5?1.:.86)*(.8+.4*m.z),big*(.85+.3*m.z),smoothstep(.25,1.,g));c=vec4(col,al);}`, `#version 300 es
+precision highp float;uniform float light,solid;in float full;in vec4 c;out vec4 o;void main(){float r=length(gl_PointCoord-.5);float a=c.a*(1.-smoothstep(.36,.5,r))*(1.-solid);if(a<.004)discard;o=vec4(c.rgb*a,a*mix(.72,1.,max(light,full)));}`);
 
   // focus areas: soft clouds for the organs, red ones for what we look for. Each point: place, area number, red or not, two random numbers
   const org = [], put = (q, area, red) => org.push(...q, area, red, rnd(), rnd());
@@ -193,11 +197,22 @@ float y=k.z,low=smoothstep(455.,560.,y+ns(q*90.)*70.-(q.x+.0)*900.);
 vec3 base=mix(vec3(.76,.62,.44),vec3(.72,.50,.31),low*.8);base*=.74+.30*ns(q*300.)*mix(.6,1.,big)+.22*ns(q*vec3(1500.,1900.,1500.));
 base=mix(base,vec3(.34,.37,.39),rim*.6);base=mix(base,mix(vec3(.36,.42,.46),vec3(.88,.90,.90),smoothstep(.25,.7,ns(q*1000.+3.))),chalk);
 float neck=step(.5,k.x)*(1.-step(1.5,k.x))*smoothstep(226.,234.,y)*(1.-smoothstep(272.,280.,y)),sac=step(.5,k.x)*(1.-step(1.5,k.x))*smoothstep(346.,358.,y)*(1.-smoothstep(628.,640.,y)),leg=step(1.5,k.x)*smoothstep(664.,672.,y)*(1.-smoothstep(748.,756.,y));
-base=mix(base,vec3(1.)*(.55+.45*dot(base,vec3(.4))),neck*hot.x*.85);base=mix(base,vec3(1.,.50,.14)*(.55+.7*dot(base,vec3(.33))),sac*hot.y*.8);base=mix(base,vec3(.31,.63,1.)*(.6+.7*dot(base,vec3(.33))),leg*hot.z*.85);
+base=mix(base,vec3(1.)*(.55+.45*dot(base,vec3(.4))),neck*hot.x*.85);base=mix(base,vec3(1.,.70,.45)*(.62+.8*dot(base,vec3(.33))),sac*hot.y*.8);base=mix(base,vec3(.58,.79,1.)*(.62+.8*dot(base,vec3(.33))),leg*hot.z*.85);
 vec3 c=base*(.40+.74*f); // one flat light from the viewer, no highlights or cast shade
 o=vec4(min(c,1.)*a,a);}`);
   const model = f => { const u = use(flesh, f); gl.uniform1f(u.solid, f.solid); gl.uniform3fv(u.hot, f.hot); gl.bindVertexArray(vaoS); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); // depth first, so it stays one clean surface while it fades
     gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, nI, gl.UNSIGNED_INT, 0); gl.colorMask(true, true, true, true); gl.drawElements(gl.TRIANGLES, nI, gl.UNSIGNED_INT, 0); gl.disable(gl.DEPTH_TEST); };
+
+  // where each red dot lands on these arteries: spread evenly over their surface, each taking the nearest free place out of a few, the ones close to the aneurysm first. Far-off dots (arms, legs, neck) just fade
+  { const V = i => tubeV.slice(i * 9, i * 9 + 9), n = nI / 3, sum = new Float32Array(n), home = i => pts.slice(i * 10 + 3, i * 10 + 6); let t = 0;
+    for (let i = 0; i < n; i++) { const [a, b, c] = [0, 1, 2].map(k => tubeI[i * 3 + k] * 9), u = [0, 1, 2].map(k => tubeV[b + k] - tubeV[a + k]), w = [0, 1, 2].map(k => tubeV[c + k] - tubeV[a + k]), y = tubeV[a + 8]; sum[i] = t += y < 8 || y > 1050 ? 0 : Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]); }
+    const who = []; for (let i = 0; i < nPts; i++) { const [x, y] = home(i); if (i < 12000 || (Math.abs(x) < .11 && y > .885 && y < 1.21)) who.push(i); }
+    for (let i = who.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [who[i], who[j]] = [who[j], who[i]]; }
+    const free = who.map(() => { const q = rnd() * t; let lo = 0, hi = n - 1; while (lo < hi) { const m = lo + hi >> 1; sum[m] < q ? lo = m + 1 : hi = m; } let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const [a, b, c] = [0, 1, 2].map(k => V(tubeI[lo * 3 + k])); return a.slice(0, 6).map((x, k) => x + (b[k] - x) * u + (c[k] - x) * v); });
+    const land = new Float32Array(nPts * 7); for (let i = 0; i < nPts; i++) land[i * 7 + 3] = -1;
+    for (const i of who) { const h = home(i); let best = 0, far = 1e9; for (let j = 0; j < 40; j++) { const c = rnd() * free.length | 0, d = (free[c][0] - h[0]) ** 2 + (free[c][1] - h[1]) ** 2 + .3 * (free[c][2] - h[2]) ** 2; if (d < far) { far = d; best = c; } }
+      const g = free[best]; free[best] = free[free.length - 1]; free.pop(); land.set([g[0], g[1], g[2], clamp(Math.abs(g[1] - AAA.y) / .17) * .75 + rnd() * .25, g[3], g[4], g[5]], i * 7); }
+    gl.bindVertexArray(vaoP); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, land, gl.STATIC_DRAW); [[3, 4, 0], [4, 3, 16]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 28, o); }); }
 
   // the scan slice
   const pic = new Image(); pic.src = SCAN; await pic.decode();
@@ -210,7 +225,7 @@ void main(){float l=texture(tex,uv).r;vec2 q=(uv*vec2(${IMG.w}.,${IMG.h}.)-vec2(
 l*=mix(1.,.42,dim*out_);float e=1.-smoothstep(0.,.12,uv.y*1.04-show*1.2+.06);l*=e;vec3 c=mix(vec3(.55,.74,1.),vec3(1.),smoothstep(.1,.8,l));o=vec4(c*l,l);}`);
 
   // people: the body drawn once at four aneurysm sizes, then stamped as many times as needed
-  const SW = 512, SH = 1024, VIEW = 1.9, texP = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texP); gl.texStorage2D(gl.TEXTURE_2D, 11, gl.RGBA8, SW * 4, SH);
+  const SW = 512, SH = 1024, VIEW = 1.9, texP = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texP); gl.texStorage2D(gl.TEXTURE_2D, 12, gl.RGBA8, SW * 4, SH * 2); // top half for the light page, bottom half for the dark one
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const seeds = new Float32Array(PEOPLE * 3); for (let i = 0; i < PEOPLE; i++) { const f = Math.sqrt(i / PEOPLE) + (rnd() - .5) * .035 + .02 * Math.sin(i * 2.39996 * 3); seeds.set([i, i ? i * 7 % 4 : 1, f < Math.sqrt(FITS) ? 0 : f < Math.sqrt(CHANGE) ? 1 : 2], i * 3); }
   const vaoC = gl.createVertexArray(); gl.bindVertexArray(vaoC); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 1);
@@ -218,12 +233,12 @@ l*=mix(1.,.42,dim*out_);float e=1.-smoothstep(0.,.12,uv.y*1.04-show*1.2+.06);l*=
 precision highp float;uniform vec2 res;uniform vec3 area;uniform float c,h,skip;layout(location=0)in vec3 s;out vec2 q,w;flat out float kind,cls,far;
 void main(){float t=s.x*2.3999632,r=c*sqrt(s.x+step(.5,s.x)),half_=max(h*.54,c*.78)+1.;q=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*half_;w=vec2(cos(t),sin(t))*r+q;kind=s.y;cls=s.z;far=s.x;
 vec2 p=(area.xy+w)/res*2.-1.;gl_Position=(r-half_*1.42>area.z||s.x<skip)?vec4(2.,2.,2.,1.):vec4(p.x,-p.y,0.,1.);}`, `#version 300 es
-precision highp float;uniform sampler2D tex;uniform vec3 area;uniform float c,h,dpr,sort;in vec2 q,w;flat in float kind,cls,far;out vec4 o;
+precision highp float;uniform sampler2D tex;uniform vec3 area;uniform float c,h,dpr,sort,light;in vec2 q,w;flat in float kind,cls,far;out vec4 o;
 void main(){float solid=1.-smoothstep(11.,30.,h),ring=1.-smoothstep(70.,150.,h),R=c*mix(.69,.47,solid),d=length(q);
-float disc=(1.-smoothstep(R-.7/dpr,R+.7/dpr,d))*ring*mix(.32,1.,solid);vec3 col=vec3(.31,.61,.93);
-col=mix(col,cls<.5?col:cls<1.5?vec3(.93,.57,.24):vec3(.47,.52,.56),sort);
+float disc=(1.-smoothstep(R-.7/dpr,R+.7/dpr,d))*ring*mix(.32,1.,solid);vec3 col=mix(vec3(.31,.61,.93),vec3(.16,.47,.83),light);
+col=mix(col,cls<.5?col:cls<1.5?mix(vec3(.93,.57,.24),vec3(.88,.47,.12),light):mix(vec3(.47,.52,.56),vec3(.56,.61,.65),light),sort);
 vec4 a=vec4(col*disc,disc);vec2 uv=vec2(q.x/(h*${(VIEW / TALL).toFixed(4)})*2.+.5,.5-q.y/(h*${(VIEW / TALL).toFixed(4)}));vec4 b=vec4(0.);
-vec2 e=step(vec2(.02),uv)*step(uv,vec2(.98));b=min(texture(tex,vec2((kind+clamp(uv.x,.02,.98))/4.,uv.y))*(1.+.5*ring),1.)*e.x*e.y*(1.-solid);
+vec2 e=step(vec2(.02),uv)*step(uv,vec2(.98));vec2 at=vec2((kind+clamp(uv.x,.02,.98))/4.,clamp(uv.y,.02,.98)*.5);b=min(mix(texture(tex,at),texture(tex,at+vec2(0,.5)),light)*(1.+.5*ring*(1.-light)),1.)*e.x*e.y*(1.-solid);
 o=b+a*(1.-b.a);o*=1.-smoothstep(area.z-mix(60.,10.,ring),area.z,length(w)+(far<.5?-1e4:0.));if(o.a<.003)discard;}`);
 
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
@@ -233,10 +248,10 @@ o=b+a*(1.-b.a);o*=1.-smoothstep(area.z-mix(60.,10.,ring),area.z,length(w)+(far<.
     if (f.near > 0) { gl.blendColor(0, 0, 0, 1 - ramp(0, .55, f.near)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
     gl.enable(gl.CULL_FACE); gl.bindVertexArray(mSkin.vao); for (const back of [1, 0]) { gl.cullFace(back ? gl.FRONT : gl.BACK); gl.uniform1f(u.back, back); gl.drawElements(gl.TRIANGLES, mSkin.n, gl.UNSIGNED_INT, 0); } gl.disable(gl.CULL_FACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   };
-  const cloud = f => { const u = use(dots, f); gl.uniform1f(u.mark, f.mark); gl.uniform1f(u.lift, f.lift); gl.uniform1f(u.tree, f.tree); gl.uniform1f(u.light, f.light); gl.uniform1f(u.px, f.px); gl.uniform1f(u.swell, f.swell); gl.uniform1f(u.dens, f.dens); gl.uniform1f(u.solid, Math.min(1, (f.solid || 0) * 2.2)); gl.uniform4f(u.lens, aim.x * dpr, (H - aim.y) * dpr, Math.max(1, aim.r * dpr), f.near || 0); gl.bindVertexArray(vaoP); gl.drawArrays(gl.POINTS, 0, nPts); };
+  const cloud = f => { const u = use(dots, f); gl.uniform1f(u.mark, f.mark); gl.uniform1f(u.lift, f.lift); gl.uniform1f(u.tree, f.tree); gl.uniform1f(u.light, f.light); gl.uniform1f(u.px, f.px); gl.uniform1f(u.swell, f.swell); gl.uniform1f(u.dens, f.dens); gl.uniform1f(u.solid, ramp(.55, 1, f.solid || 0)); gl.uniform1f(u.form, f.form || 0); gl.uniform1f(u.turn, f.turn || 0); gl.uniform1f(u.big, f.dpr * clamp(f.S * .0034, 2, 6) * mix(1, .5, f.solid || 0)); gl.bindVertexArray(vaoP); gl.drawArrays(gl.POINTS, 0, nPts); };
 
   const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texP, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  [.78, 1, 1.18, 1.36].forEach((swell, i) => { gl.viewport(i * SW, 0, SW, SH); const f = { R: basis(PITCH, YAW), at: BODY, x: SW / 4, y: SH / 4, S: SH / 2 / VIEW, D: 3, W: SW / 2, H: SH / 2, dpr: 2, light: 0, bloom: [0, 0, 0, 1], line: 1e5, mark: 1, lift: 1, tree: 1, px: 3.2, dens: 1, swell }; body(f); cloud(f); });
+  for (const lit of [0, 1]) [.78, 1, 1.18, 1.36].forEach((swell, i) => { gl.viewport(i * SW, lit * SH, SW, SH); const f = { R: basis(PITCH, YAW), at: BODY, x: SW / 4, y: SH / 4, S: SH / 2 / VIEW, D: 3, W: SW / 2, H: SH / 2, dpr: 2, light: lit, bloom: lit ? [0, 0, 1e6, 1e6] : [0, 0, 0, 1], line: 1e5, mark: 1, lift: 1, tree: 1, px: 3.2, dens: 1, swell }; body(f); cloud(f); });
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, texP); gl.generateMipmap(gl.TEXTURE_2D);
 
   draw = f => {
@@ -248,25 +263,26 @@ o=b+a*(1.-b.a);o*=1.-smoothstep(area.z-mix(60.,10.,ring),area.z,length(w)+(far<.
     if (f.panel > 0) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...view.map(v => Math.round(v * dpr))); gl.clearColor(0, 0, 0, f.panel); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); } // the black viewing window
     if (f.solid > 0) model(f);
     if (f.areas.some(v => v > 0)) { const u = use(organs, f); gl.uniform1fv(u['on[0]'], f.areas); gl.uniform1f(u.light, f.light); gl.uniform1f(u.px, f.px); gl.bindVertexArray(vaoO); gl.drawArrays(gl.POINTS, 0, nOrg); }
-    if (f.on) { const u = crowd.u, a = field(); gl.useProgram(crowd.p); gl.uniform2f(u.res, W, H); gl.uniform3f(u.area, a.x, a.y, a.r); gl.uniform1f(u.c, f.c); gl.uniform1f(u.h, f.h); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.sort, f.sort); gl.uniform1f(u.skip, live ? .5 : -1); gl.bindTexture(gl.TEXTURE_2D, texP); gl.bindVertexArray(vaoC); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, PEOPLE); }
+    if (f.on) { const u = crowd.u, a = field(); gl.useProgram(crowd.p); gl.uniform2f(u.res, W, H); gl.uniform3f(u.area, a.x, a.y, a.r); gl.uniform1f(u.c, f.c); gl.uniform1f(u.h, f.h); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.sort, f.sort); gl.uniform1f(u.light, f.light); gl.uniform1f(u.skip, live ? .5 : -1); gl.bindTexture(gl.TEXTURE_2D, texP); gl.bindVertexArray(vaoC); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, PEOPLE); }
   };
 }
 
 // ---------- frame
-const wanted = () => { const r = root.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight)); return still.matches ? (p < .1108 ? .0745 : p < .2132 ? .1493 : p < RISK.from ? .2783 : p < RISK.to ? mix(RISK.from, RISK.to, .80) : p < HOLD.to ? .7060 : 1) : p; };
+const wanted = () => { const r = root.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight)); return still.matches ? (p < 0.09998 ? 0.06723 : p < 0.19239 ? 0.13472 : p < RISK.from ? 0.25113 : p < RISK.to ? mix(RISK.from, RISK.to, 0.84) : p < HOLD.to ? 0.68457 : p < (END + 1) / 2 ? END : 1) : p; };
 // scroll position to story position: runs, waits on the body, then runs on
-const story = q => q < RISK.from ? q * HOLD.at / RISK.from : q < HOLD.to ? HOLD.at : mix(HOLD.at, 1, (q - HOLD.to) / (1 - HOLD.to));
+const story = q => q < RISK.from ? q * HOLD.at / RISK.from : q < HOLD.to ? HOLD.at : mix(HOLD.at, 1, clamp((q - HOLD.to) / (END - HOLD.to)));
 let last = '', then = 0, q = wanted();
 function frame(now) {
   requestAnimationFrame(frame);
   const box = root.getBoundingClientRect(); if (box.top > innerHeight || box.bottom < 0) { q = wanted(); return; }
   const ease = 1 - Math.exp(-Math.min(now - then, 250) / 110); then = now;
   const w = wanted(); q = still.matches || Math.abs(w - q) < .00004 ? w : mix(q, w, ease);
-  const p = story(q), risk = clamp((q - RISK.from) / (RISK.to - RISK.from)), rin = clamp(risk / RISK.enter), rout = clamp((risk - RISK.leave) / (1 - RISK.leave)), near = ramp(.05, .86, rin) * (1 - ramp(.24, 1, rout)), hold = clamp((q - HOLD.from) / (HOLD.to - HOLD.from)), enter = clamp(hold / HOLD.enter), leave = clamp((hold - HOLD.leave) / (1 - HOLD.leave)), focus = clamp((hold - HOLD.enter * .6) / (HOLD.leave - HOLD.enter * .6)), key = q.toFixed(5) + W + H, moving = !still.matches && p > .42 && p < .68; if (key === last && !moving) return; last = key;
+  const p = story(q), risk = clamp((q - RISK.from) / (RISK.to - RISK.from)), rin = clamp(risk / RISK.enter), rout = clamp((risk - RISK.leave) / (1 - RISK.leave)), near = ramp(...FORM.camera, rin) * (1 - ramp(.24, 1, rout)), form = ramp(...FORM.spread, rin) * (1 - ramp(.30, 1, rout)), dusk = clamp((q - END) / (1 - END)), hold = clamp((q - HOLD.from) / (HOLD.to - HOLD.from)), enter = clamp(hold / HOLD.enter), leave = clamp((hold - HOLD.leave) / (1 - HOLD.leave)), focus = clamp((hold - HOLD.enter * .6) / (HOLD.leave - HOLD.enter * .6)), key = q.toFixed(5) + W + H, moving = !still.matches && p > .42 && p < .68; if (key === last && !moving) return; last = key;
   const r = t => ramp(t[0], t[1], p), o = camera(p, now / 1000, near), night = clamp((p - T.dark[0]) / (T.dark[1] - T.dark[0]));
   // one even fade from light through grey to black, then black to navy and back, with no edges
   const css = c => `rgb(${c.map(Math.round)})`, blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
-  const day = ramp(0, .6, enter) * (1 - ramp(.12, .72, leave)); // the focus areas are on the light page
+  const day = ramp(0, .6, enter) * (1 - ramp(.04, .96, dusk)); // the focus areas and the comparison with other patients are on the light page
+  steps[5].style.setProperty('--dark', ramp(.54, .61, day)); // that section's text turns from dark to white as the page darkens
   stage.style.background = enter > 0 ? css(day < .5 ? blend(DARK, MID, day * 2) : blend(MID, PAGE, day * 2 - 1)) : css(night < .5 ? blend(PAGE, MID, night * 2) : blend(MID, DARK, night * 2 - 1));
   const y0 = innerWidth <= 900 ? 0 : -50, gone = t => ramp(0, .45, t), come = t => ramp(.45, .95, t); // the old text leaves before the new one arrives
   steps.forEach((s, i) => {
@@ -280,10 +296,10 @@ function frame(now) {
   const mark = r(T.mark), lift = r(T.lift), b = clamp((p - T.body[0]) / (T.body[1] - T.body[0]));
   tags.forEach((n, i) => { const q = project(TAGS[i], o), v = ramp(.225 + i * .025, .255 + i * .025, p) * (1 - ramp(.318, .336, p)); n.style.opacity = v; n.style.transform = `translate(${q[0]}px,${q[1]}px)`; n.style.setProperty('--h', ((AAA.z + IMG.y * IMG.m * .87 - TAGS[i][2]) * o.S + 16) * v + 'px'); });
   // the circle: it draws itself round the model, then each factor counts up while its part of the model lights
-  const up = RISKS.map((_, i) => clamp((risk - RISK.first - i * RISK.each) / RISK.each)), show = 1 - ramp(0, .28, rout), drawn = ramp(.76, 1, rin), solid = ramp(.3, .75, near); dial.style.opacity = near > 0 ? show : 0;
+  const up = RISKS.map((_, i) => clamp((risk - RISK.first - i * RISK.each) / RISK.each)), show = 1 - ramp(0, .28, rout), drawn = ramp(...FORM.panel, rin), solid = ramp(...FORM.solid, rin) * (1 - ramp(.08, .42, rout)); dial.style.opacity = near > 0 ? show : 0;
   const hot = up.map((t, i) => ramp(0, .35, t) * (1 - ramp(0, .35, i < 2 ? up[i + 1] : clamp((risk - RISK.first - 3 * RISK.each) / RISK.each))) * show);
-  const seenPanel = ramp(.76, 1, rin) * (1 - ramp(0, .28, rout)); panel.style.opacity = seenPanel; panel.style.visibility = seenPanel > .001 ? 'visible' : 'hidden';
-  rows.forEach((n, i) => n.style.setProperty('--in', ramp(RISK.card + i * .045, RISK.card + .08 + i * .045, risk)));
+  const seenPanel = ramp(...FORM.panel, rin) * (1 - ramp(0, .28, rout)); panel.style.opacity = seenPanel; panel.style.visibility = seenPanel > .001 ? 'visible' : 'hidden';
+  rows.forEach((n, i) => n.style.setProperty('--in', ramp(RISK.card + i * .036, RISK.card + .064 + i * .036, risk)));
   if (near > 0) RISKS.forEach(([, value, , full], i) => { const t = ramp(0, .85, up[i]); fine.style.opacity = drawn; riskRows[i].style.opacity = ramp(0, .25, up[i]); riskNums[i].textContent = Math.round(value * t);
     ticks[i].forEach((n, j) => { n.style.opacity = clamp((drawn - (i * EACH + j) / (EACH * 3) * .7) / .3); n.style.setProperty('--lit', clamp(value / full * EACH * t - j)); }); });
   const lit = AREAS.map((_, i) => areaOn(i, focus)), away = 1 - ramp(.92, 1, focus), areas = lit.map(v => v * away), small = root.classList.contains('compact'), reach = i => (i === 1 && !small ? .19 : .30) * o.S + (small ? 10 : 14);
@@ -292,7 +308,7 @@ function frame(now) {
   const z = clamp((p - T.crowd[0]) / (T.crowd[1] - T.crowd[0])), seen = o.on ? clamp(Math.round((field().r / o.c) ** 2), 1, PEOPLE) : 1, sort = r(T.sort);
   count.textContent = (z >= 1 ? PEOPLE : seen).toLocaleString('en'); unit.textContent = seen > 1 ? 'simulated patients' : 'patient'; legend.forEach(n => n.style.opacity = sort);
   draw({ ...o, W, H, dpr, light: day, bloom: [W / 2, H / 2, day * 1e6, 1e6], mark, lift, tree: ramp(T.body[0] + .01, T.body[1] + .02, p), slice: p < T.scan[0] || p > .56 ? 0 : clamp((p - T.scan[0]) / (T.scan[1] - T.scan[0])), ghost: 1 - .72 * lift - .28 * ramp(.50, .56, p),
-    line: b <= 0 ? -1 : b >= 1 ? 1e5 : mix(-10, H + 20, b), px: dpr * clamp(1.15 + o.S * .00055, 1.25, 2.5), swell: 1, dens: clamp(o.S / 2600 * 1.15, .3, 1), sort, areas, near, solid, hot, panel: seenPanel });
+    line: b <= 0 ? -1 : b >= 1 ? 1e5 : mix(-10, H + 20, b), px: dpr * clamp(1.15 + o.S * .00055, 1.25, 2.5), swell: 1, dens: clamp(o.S / 2600 * 1.15, .3, 1), sort, areas, near, form, turn: ramp(...FORM.colour, rin) * (1 - ramp(.45, .8, rout)), solid, hot, panel: seenPanel });
 }
 size(); addEventListener('resize', size); document.fonts.ready.then(size); requestAnimationFrame(frame);
 if (gl) try { await init(await window.toralisBody); last = ''; } catch (e) { console.error('Digital twin section could not start', e); }
