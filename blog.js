@@ -33,12 +33,12 @@ function list() {
 const box = $('.posts'), menu = $('.sections'), mark = $('.mark');
 function underline() { const b = $('.sections [aria-pressed=true] b'); mark.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop + b.offsetHeight}px) scaleX(${b.offsetWidth / 100})`; }
 // clicking a section: the underline slides over, the old posts fade away, the new ones rise in one after another
-let turn = 0, spin = 0;
+let turn = 0;
 async function go(name) {
   if (name === section && !turn) return; const me = ++turn, soft = !still.matches;
   $$('.sections button').forEach(b => b.setAttribute('aria-pressed', b.dataset.show === name)); underline(); document.body.dataset.section = name;
   if (soft) {
-    spin += name === 'practice' ? 60 : -60; $$('.circling').forEach((n, i) => n.style.transform = `rotate(${i ? -spin : spin}deg)`); // the outer circles in the header travel a little way round
+    breathe(); // the stent graft in the header lets go a little and inflates again
     [box, head.parentNode].forEach(n => n.animate([{ opacity: getComputedStyle(n).opacity }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }));
     await wait(240); if (me !== turn) return;
   }
@@ -59,6 +59,27 @@ function pick(name, save) {
 const fromHash = () => pick(Object.keys(SECTIONS).find(k => SECTIONS[k][2] && SECTIONS[k][2] === location.hash) || 'all');
 $$('.sections button').forEach(b => b.addEventListener('click', () => go(b.dataset.show)));
 addEventListener('resize', underline); document.fonts.ready.then(underline); field.addEventListener('input', list); addEventListener('hashchange', fromHash);
+
+// ---------- the stent graft in the header: a short fabric tube with rings of zigzag wire sewn on, and one bare ring at the top. inflate(0) is tight on its wire, inflate(1) fully open
+const art = $('.figure-art'), TIPS = 8, RINGS = 3, TOP = 84, BOTTOM = 210, SVG = 'http://www.w3.org/2000/svg', clamp = v => Math.min(1, Math.max(0, v));
+const part = (name, tag = 'path') => { const n = document.createElementNS(SVG, tag); n.setAttribute('class', name); return art.appendChild(n); };
+const sewn = [...Array(RINGS).keys()], P = { guide: part('guide'), cloth: part('cloth'), near: sewn.map(() => part('wire')), rim: part('rim'), bare: part('bare'), ends: [part('', 'circle'), part('', 'circle')] }; P.ends.forEach(n => n.setAttribute('r', 2.4));
+function inflate(open, spin = .2, reach = 1) {
+  const MID = (TOP + BOTTOM) / 2, HALF = (BOTTOM - TOP) / 2, text = p => p.map(q => (q[2] ? 'M' : 'L') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+  const full = y => { const far = Math.min(1.4, Math.pow((y - MID) / HALF, 2)), t = Math.pow(clamp(open * 1.45 - far * .32), 1.5), u = t - 1; return 1 + 2.1 * u * u * u + 1.1 * u * u; }; // the middle fills first, and each part swells a touch past its size before it settles
+  const radius = y => mix(8, 68, full(y)), at = (y, a) => { const r = radius(y), long = mix(1.13, 1, clamp(full(y))); return [120 + Math.cos(a) * r, MID + (y - MID) * long + Math.sin(a) * r * .25]; }; // looking slightly down on it, so sin(a) > 0 is the near side
+  const zigzag = (middle, height, flip) => { const front = []; let was = false; for (let i = 0; i <= TIPS * 20; i++) { const a = i / (TIPS * 20) * TAU, b = a + spin, tip = Math.asin(.95 * Math.cos(a * TIPS + flip)) / 1.2532, q = at(middle + tip * height, b), side = Math.sin(b) > 0; if (side || was) front.push([...q, side && !was]); was = side; } return text(front); };
+  const gap = (BOTTOM - TOP) / RINGS; sewn.forEach(k => { P.near[k].setAttribute('d', zigzag(TOP + gap * (k + .5), 13.5, 0)); });
+  P.bare.setAttribute('d', zigzag(TOP - 17, 20, 0));
+  const arc = (y, from, to) => Array.from({ length: 41 }, (_, i) => at(y, mix(from, to, i / 40))), wall = a => Array.from({ length: 31 }, (_, i) => at(mix(TOP, BOTTOM, i / 30), a)), start = p => p.map((q, i) => [...q, i === 0]);
+  P.cloth.setAttribute('d', text(start([...arc(TOP, Math.PI, 0), ...wall(0), ...arc(BOTTOM, 0, Math.PI), ...wall(Math.PI).reverse()])) + 'Z'); P.rim.setAttribute('d', text(start(arc(TOP, Math.PI, TAU))));
+  P.guide.setAttribute('d', `M120 246V${mix(246, 6, reach).toFixed(1)}`); P.ends.forEach((n, i) => { n.setAttribute('cx', 120); n.setAttribute('cy', i ? mix(246, 6, reach) : 246); });
+}
+let breath = 0; inflate(1);
+function breathe() {
+  const t0 = performance.now(), me = ++breath;
+  requestAnimationFrame(function step(now) { if (me !== breath) return; const t = clamp((now - t0) / 1300); inflate(1 - .42 * Math.pow(Math.sin(Math.PI * Math.pow(t, .6)), 2)); if (t < 1) requestAnimationFrame(step); else inflate(1); });
+}
 
 // ---------- drawing. The outlines are the ones traced on the scan in the landing page: the blood channel and the aneurysm wall
 const INNER = [43.3,43.8,44.3,44.9,45.4,45.9,46.3,46.7,46.9,47,47,47,47,47,47.2,47.4,47.8,48.3,48.8,48.9,48.8,48.3,47.6,46.9,46.3,46.2,46.8,48.1,49.4,50.8,52.6,54.5,55.8,56.3,56.5,56.5,56.3,55.9,55.1,53.6,51.8,49.7,47.7,45.9,44.6,43.7,43.2,43.1], OUTER = [76.1,75.6,75.2,75.2,75.1,74.8,74.6,74.5,74.5,74.7,75.2,75.7,75.9,76,76.2,76.3,76.5,76.5,76.5,76.5,76.5,76.5,76.5,76.5,76.5,76.7,76.9,77.4,78,78.4,78.3,77.1,74.8,72.5,71.4,71.2,71.5,72.4,73.8,74.8,75.5,75.8,76.1,76.3,76.5,76.5,76.5,76.4];
@@ -102,22 +123,16 @@ function covers() {
 }
 fromHash(); addEventListener('resize', covers);
 
-// ---------- the opening: in the middle of a dark screen the shape is drawn, the circles travel round it one after another, then the drawing moves to its place beside the title, and the screen lifts to become the header
+// ---------- the opening: in the middle of a dark screen a wire is drawn, the stent graft tight around it inflates, then the drawing moves to its place beside the title, and the screen lifts to become the header
 (async () => {
-  const root = document.documentElement, art = $('.figure-art'), shelf = $('.shelf'); if (!root.classList.contains('opening')) return;
-  const all = [], run = (n, frames, o) => { const a = n.animate(frames, { fill: 'both', easing: SOFT, ...o }); all.push(a); return a; }, hurry = () => all.forEach(a => a.updatePlaybackRate(4)), end = () => { all.forEach(a => a.cancel()); root.classList.remove('opening'); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => removeEventListener(e, hurry)); };
+  const root = document.documentElement, shelf = $('.shelf'); if (!root.classList.contains('opening')) return;
+  let done = false; const body = [...art.querySelectorAll('path:not(.guide)')], all = [], run = (n, frames, o) => { const a = n.animate(frames, { fill: 'both', easing: SOFT, ...o }); all.push(a); return a; }, hurry = () => all.forEach(a => a.updatePlaybackRate(4)), end = () => { all.forEach(a => a.cancel()); root.classList.remove('opening'); done = true; body.forEach(n => n.style.strokeOpacity = n.style.fillOpacity = ''); if (!breath) inflate(1); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => removeEventListener(e, hurry)); };
   if (scrollY > 10) return end();
   await Promise.race([document.fonts.ready, wait(700)]); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, hurry, { passive: true })); // any input hurries it along
   const r = art.getBoundingClientRect(), size = Math.min(2, innerWidth * .62 / r.width, innerHeight * .5 / r.height), centre = `translate(${innerWidth / 2 - r.left - r.width / 2}px,${innerHeight / 2 - r.top - r.height / 2}px)`;
-  const GO = 'cubic-bezier(.45,.05,.25,1)', draw = (p, delay, duration) => run(p, [{ strokeDasharray: '1 1', strokeDashoffset: 1, visibility: 'visible' }, { strokeDasharray: '1 1', strokeDashoffset: 0, visibility: 'visible' }], { delay, duration, easing: GO }), all$ = q => [...art.querySelectorAll(q)];
-  run(art, [{ opacity: 1, transform: `${centre} scale(${size})` }, { opacity: 1, transform: `${centre} scale(${size})`, offset: .66, easing: 'cubic-bezier(.65,0,.2,1)' }, { opacity: 1, transform: 'none' }], { duration: 3000, easing: 'linear' });
-  draw(art.querySelector('.cut path'), 0, 1000); all$('.shape path').forEach((p, i) => draw(p, 160 + i * 110, 900)); all$('.axis').forEach(p => draw(p, 100, 800));
-  // each circle is drawn by a dot that runs once round the shape
-  const rings = all$('.rings path'), turn = [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }];
-  all$('.sweep').forEach((n, i) => { const o = { delay: 250 + i * 170, duration: 1300, easing: GO }; draw(rings[i], o.delay, o.duration); run(n, turn, o); run(n, [{ opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { ...o, easing: 'linear' }); });
-  // the outer circle's own dots and the dotted arcs keep circling until the drawing has landed
-  all$('.circling').forEach((n, i) => run(n, [{ transform: `rotate(${i ? 400 : -400}deg)` }, { transform: 'rotate(0deg)' }], { duration: 3500, easing: 'cubic-bezier(.3,.3,.2,1)' }));
-  all$('.circling .dot,.dots').forEach(n => run(n, [{ opacity: 0, visibility: 'visible' }, { opacity: 1, visibility: 'visible' }], { delay: 500, duration: 600 }));
+  const lead = run(art, [{ opacity: 1, transform: `${centre} scale(${size})` }, { opacity: 1, transform: `${centre} scale(${size})`, offset: .66, easing: 'cubic-bezier(.65,0,.2,1)' }, { opacity: 1, transform: 'none' }], { duration: 3000, easing: 'linear' });
+  const ease = v => v * v * (3 - 2 * v); // the drawing follows the clock of the animation above, so hurrying speeds both up
+  (function step() { if (done || breath) return; const ms = +lead.currentTime || 0, show = clamp((ms - 420) / 260); body.forEach(n => n.style.strokeOpacity = n.style.fillOpacity = show); inflate(ease(clamp((ms - 760) / 1350)), .2, ease(clamp(ms / 620))); requestAnimationFrame(step); })();
   ['::before', '::after'].forEach((pseudoElement, i) => run($('.ruled'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { pseudoElement, delay: 2600 + i * 120, duration: 1100 })); // the lines draw across
   run($('.title h1'), [{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { delay: 2700, duration: 900 });
   run($('.lead-in'), [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { delay: 2820, duration: 900 });
