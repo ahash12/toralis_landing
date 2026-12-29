@@ -96,7 +96,7 @@ h3{left:26px;top:24px;font:500 1.0625rem/1.3 var(--body)}
 .pin.flip span{left:auto;right:-16px;flex-direction:row-reverse}
 
 /* Scan to digital twin to everyone (twin.js) */
-.twin{position:relative;height:1995vh}
+.twin{position:relative;height:1960vh}
 .twin .stage{background:var(--page)}
 .step{position:absolute;left:var(--pad);top:52%;width:min(33rem,38vw);opacity:0;visibility:hidden}
 .step h2,.audience h2{position:static;text-wrap:balance}
@@ -183,10 +183,13 @@ h3{left:26px;top:24px;font:500 1.0625rem/1.3 var(--body)}
 .tight .spot.left b{width:8.6rem;white-space:normal}
 
 /* Who it is for, and the footer */
-/* The photo sits between the heading and the columns: --wide is its width, --gap the space left for the hands, --mid the height of the hands' centre. It melts into the page's own navy above and below. */
-.close{--wide:max(100vw,120vh);--top:clamp(90px,17vh,190px);--gap:min(var(--wide)*.235,40vh,max(150px,100vh - 455px));--mid:calc(var(--top) + clamp(40px,4vw,76px) + var(--gap) - var(--wide)*.127)}
-.hands{position:absolute;z-index:0;top:0;left:0;right:0;height:calc(var(--mid) + var(--wide)*.27);overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(transparent,rgb(0 0 0/.05) 7%,rgb(0 0 0/.2) 15%,rgb(0 0 0/.55) 26%,rgb(0 0 0/.86) 35%,#000 43%,#000 58%,rgb(0 0 0/.8) 66%,rgb(0 0 0/.34) 78%,rgb(0 0 0/.08) 91%,transparent);mask:linear-gradient(transparent,rgb(0 0 0/.05) 7%,rgb(0 0 0/.2) 15%,rgb(0 0 0/.55) 26%,rgb(0 0 0/.86) 35%,#000 43%,#000 58%,rgb(0 0 0/.8) 66%,rgb(0 0 0/.34) 78%,rgb(0 0 0/.08) 91%,transparent)}
-.hands img{position:absolute;left:50%;top:calc(var(--mid) - var(--wide)*.39);width:var(--wide);max-width:none;height:auto;transform:translateX(-50%)}
+/* The photo sits between the heading and the columns: --wide is its width, --gap the space left for the hands, --mid the height of the hands' centre. Above, it comes up out of the black. Below, it passes behind frosted glass that thickens into the footer's navy. */
+.close{--wide:max(100vw,120vh);--top:clamp(84px,11vh,120px);--gap:min(var(--wide)*.19,34vh,max(150px,100vh - 455px));--mid:calc(var(--top) + clamp(40px,4vw,76px) + var(--gap) - var(--wide)*.118);position:relative;z-index:1;margin-top:-8vh}
+.hands{position:absolute;z-index:0;top:0;left:0;right:0;height:calc(var(--mid) + var(--wide)*.27);overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(transparent,rgb(0 0 0/.04) 6%,rgb(0 0 0/.18) 13%,rgb(0 0 0/.5) 22%,rgb(0 0 0/.84) 31%,#000 39%,#000 70%,rgb(0 0 0/.8) 80%,rgb(0 0 0/.3) 92%,transparent);mask:linear-gradient(transparent,rgb(0 0 0/.04) 6%,rgb(0 0 0/.18) 13%,rgb(0 0 0/.5) 22%,rgb(0 0 0/.84) 31%,#000 39%,#000 70%,rgb(0 0 0/.8) 80%,rgb(0 0 0/.3) 92%,transparent)}
+.hands img{position:absolute;left:50%;top:calc(var(--mid) - var(--wide)*.391);width:var(--wide);max-width:none;height:auto;transform:translateX(-50%)}
+.hands i{position:absolute;left:0;right:0;bottom:0;top:calc(var(--mid) + var(--wide)*var(--from));-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));-webkit-mask:linear-gradient(transparent,#000 var(--in));mask:linear-gradient(transparent,#000 var(--in))}
+.hands i:nth-of-type(1){--from:.045;--blur:5px;--in:26%}
+.hands i:nth-of-type(2){--from:.075;--blur:22px;--in:30%;background:linear-gradient(rgb(15 21 40/.2),rgb(15 21 40/.62) 35%,rgb(15 21 40/.8))}
 .audience{padding:var(--top) var(--pad) clamp(24px,4.5vh,56px);position:relative;z-index:2;color:#fff}
 .audience>*{position:relative;z-index:1}
 .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4.4vw,80px);margin-top:var(--gap)}
@@ -269,7 +272,7 @@ h3{left:26px;top:24px;font:500 1.0625rem/1.3 var(--body)}
   .fields b{font-size:.875rem}
   .tally ul{margin-top:10px;gap:4px 16px}
   .note{margin-top:6px}
-  .close{--wide:max(150vw,70vh);--gap:calc(var(--wide)*.255)}
+  .close{margin-top:0;--wide:max(150vw,70vh);--gap:calc(var(--wide)*.255)}
   .paths{grid-template-columns:1fr;gap:44px}
   .paths p{margin-bottom:18px}
 }

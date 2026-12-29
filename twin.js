@@ -268,7 +268,9 @@ o=b+a*(1.-b.a);o*=1.-smoothstep(area.z-mix(60.,10.,ring),area.z,length(w)+(far<.
 }
 
 // ---------- frame
-const wanted = () => { const r = root.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight)); return still.matches ? (p < 0.09998 ? 0.06723 : p < 0.19239 ? 0.13472 : p < RISK.from ? 0.25113 : p < RISK.to ? mix(RISK.from, RISK.to, 0.84) : p < HOLD.to ? 0.68457 : p < (END + 1) / 2 ? END : 1) : p; };
+// the scroll was cut short after the cohort: up to there the pace is as before, then the page darkens quickly, and is dark just before the next section arrives
+const pace = p => { const s = p * 1860 / 1895, dark = 1860 * .9946 / 1895; return s < END ? s : mix(END, 1, clamp((s - END) / (dark - END))); };
+const wanted = () => { const r = root.getBoundingClientRect(), p = pace(clamp(-r.top / (r.height - innerHeight))); return still.matches ? (p < 0.09998 ? 0.06723 : p < 0.19239 ? 0.13472 : p < RISK.from ? 0.25113 : p < RISK.to ? mix(RISK.from, RISK.to, 0.84) : p < HOLD.to ? 0.68457 : p < (END + 1) / 2 ? END : 1) : p; };
 // scroll position to story position: runs, waits on the body, then runs on
 const story = q => q < RISK.from ? q * HOLD.at / RISK.from : q < HOLD.to ? HOLD.at : mix(HOLD.at, 1, clamp((q - HOLD.to) / (END - HOLD.to)));
 let last = '', then = 0, q = wanted();
