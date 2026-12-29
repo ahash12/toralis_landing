@@ -1,9 +1,9 @@
 // The ending: the patient dots settle into the Toralis mark, the light comes on behind it, and it glides down beside the name in the footer while the section above slides down into its place. Scrubbed by scroll.
 (() => {
 const root = document.querySelector('.finale'), cv = root.querySelector('canvas'), g = cv.getContext('2d'), mark = root.querySelector('.mark'), spikes = root.querySelector('.mark-spikes'), light = root.querySelector('.mark-light'), flat = root.querySelector('.mark-flat'), foot = document.querySelector('.foot');
-const close = document.querySelector('.close'), inner = close.querySelector('.close-in'), home = foot.querySelector('.home'), above = document.querySelector('.audience'), photo = document.querySelector('.hands');
+const close = document.querySelector('.close'), inner = close.querySelector('.close-in'), home = foot.querySelector('.home'), above = document.querySelector('.audience');
 const clamp = v => Math.min(1, Math.max(0, v)), ramp = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, still = matchMedia('(prefers-reduced-motion: reduce)');
-const T = { appear: [.05, .20], gather: [.15, .54], solid: [.50, .57], light: [.54, .64], glide: [.70, .87], settle: [.77, .97] }; // 0 when the ending enters the screen, 1 at the bottom of the page
+const T = { appear: [.05, .20], gather: [.15, .54], solid: [.50, .57], light: [.54, .64], glide: [.70, .87], settle: [.73, .94] }; // 0 when the ending enters the screen, 1 at the bottom of the page
 const COLOURS = [[79, 155, 237], [237, 145, 61], [120, 133, 143]]; // same as the population dots
 
 // where each dot belongs in the mark, traced from loader-spikes.webp
@@ -30,7 +30,7 @@ function frame(now) {
   if (goal === 0 && t < .001) return;
   const w = still.matches ? (goal > .4 ? .68 : 0) : goal; t = still.matches || Math.abs(w - t) < .0002 ? w : t + (w - t) * (1 - Math.exp(-dt / 170));
   const drift = !still.matches && t > T.appear[0], key = t.toFixed(4) + W + H; if (key === last && !drift) return; last = key;
-  const solid = ramp(...T.solid, t), show = ramp(...T.appear, t), seen = show * (1 - solid); spikes.style.opacity = solid; const go = ramp(...T.glide, t); light.style.opacity = ramp(...T.light, t); const settle = ramp(...T.settle, t); photo.style.transform = above.style.transform = settle > 0 ? `translateY(${settle * drop}px)` : ''; const small = ramp(.55, 1, go); flat.style.opacity = small * .92; spikes.style.opacity = solid * (1 - small * .75); // brighter spikes when small, with the light still on behind them
+  const solid = ramp(...T.solid, t), show = ramp(...T.appear, t), seen = show * (1 - solid); spikes.style.opacity = solid; const go = ramp(...T.glide, t); light.style.opacity = ramp(...T.light, t); const settle = ramp(...T.settle, t); above.style.transform = settle > 0 ? `translateY(${settle * drop}px)` : ''; const small = ramp(.55, 1, go); flat.style.opacity = small * .92; spikes.style.opacity = solid * (1 - small * .75); // brighter spikes when small, with the light still on behind them
   // glide: shrink towards the space that opens beside the name
   home.style.paddingLeft = ramp(0, .6, go) * (ICON + GAP) + 'px';
   if (go > 0) { const h = home.getBoundingClientRect(), f = root.getBoundingClientRect(), s = Math.pow(ICON / box.s, go), x = f.left + mark.offsetLeft, y = f.top + mark.offsetTop, tx = h.left + ICON * .447, ty = h.top + h.height / 2 - .5 + ICON * .095; mark.style.transform = `translate(-50%,-50%) translate(${(tx - x) * go}px,${(ty - y) * Math.pow(go, 1.35)}px) scale(${s})`; } else mark.style.transform = '';
