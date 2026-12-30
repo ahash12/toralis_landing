@@ -73,15 +73,15 @@ function basis(pitch, yaw) {
   const c = Math.cos(pitch), s = Math.sin(pitch), a = Math.cos(yaw), b = Math.sin(yaw); // where the body's x, y and z axes point on screen
   return [a, -b * s, -b * c, 0, c, -s, b, a * s, a * c];
 }
-function camera(p, time, near) {
-  const narrow = W <= 900, x = narrow ? W * .5 : W * .705, lift = ramp(...T.lift, p), b = ramp(...T.body, p), w = ramp(...T.whole, p), x1 = narrow ? x : W * .69; // a little to the left, so the area names fit
-  const s0 = Math.min(narrow ? W * .94 : W * .5, H * (narrow ? .56 : .90)) / (IMG.w * IMG.m), s1 = narrow ? Math.min(W * 1.3, H * .44) : H * .75, tall = narrow ? H * .43 : H * .74;
+function camera(p, time, near, side) { // side = 1 while the focus areas show on a tablet or narrow window: the body stands to the right of the text
+  const narrow = W <= 900, x = narrow ? W * .5 : W * .705, lift = ramp(...T.lift, p), b = ramp(...T.body, p), w = ramp(...T.whole, p), x1 = narrow ? mix(x, W * .73, side) : W * .69; // a little to the left, so the area names fit
+  const s0 = Math.min(narrow ? W * .94 : W * .5, H * (narrow ? .56 : .90)) / (IMG.w * IMG.m), s1 = narrow ? mix(Math.min(W * 1.3, H * .44), Math.min(H * .75, (W * .5 - 100) / .6), side) : H * .75, tall = narrow ? H * .43 : H * .74;
   const R = field(), c1 = R.r / Math.sqrt(PEOPLE), c0 = tall / 1.25, z = clamp((p - T.crowd[0]) / (T.crowd[1] - T.crowd[0])), e = z * z * (3 - 2 * z) * .5 + z * .5, c = geo(c0, c1, e);
   const S = w < 1 ? geo(geo(s0, s1, b), tall / TALL, w) : c * 1.25 / TALL;
   const yaw = YAW * ramp(T.lift[0] + .05, T.body[1], p) + (still.matches ? 0 : Math.sin(time * .4) * .16 * ramp(.44, .52, p) * (1 - ramp(.60, .67, p)));
   const at = [AAA.x, AAA.y, AAA.z].map((v, i) => mix(mix(v, [0, 1.10, 0][i], b), BODY[i], w));
   // the scan is framed by its own middle, so the aneurysm starts a little off centre
-  const off = 1 - lift, y0 = H * mix(narrow ? .68 : .555, narrow ? .775 : .61, b);
+  const off = 1 - lift, y0 = H * mix(narrow ? .68 : .555, narrow ? mix(.775, .61, side) : .61, b);
   const o = { R: basis(mix(Math.PI / 2, PITCH, lift), mix(yaw, yaw * .35, near)), S, D: 3, at, x: mix(mix(x, x1, b), R.x, w) - off * (IMG.w / 2 - IMG.x) * IMG.m * S, y: mix(y0, R.y, w) - off * (IMG.h / 2 - IMG.y) * IMG.m * S, c, h: S * TALL, on: w >= 1 };
   if (near > 0) { o.S = geo(S, aim.r * 7.6, near) * (1 + .5 * Math.sin(Math.PI * near)); // the camera pushes in, then settles beside the portrait
     o.at = at.map((v, i) => mix(v, [0, 1.058, .014][i], near)); o.x = mix(o.x, aim.x, near); o.y = mix(o.y, aim.y, near); }
@@ -280,7 +280,7 @@ function frame(now) {
   const ease = 1 - Math.exp(-Math.min(now - then, 250) / 110); then = now;
   const w = wanted(); q = still.matches || Math.abs(w - q) < .00004 ? w : mix(q, w, ease);
   const p = story(q), risk = clamp((q - RISK.from) / (RISK.to - RISK.from)), rin = clamp(risk / RISK.enter), rout = clamp((risk - RISK.leave) / (1 - RISK.leave)), near = ramp(...FORM.camera, rin) * (1 - ramp(.24, 1, rout)), form = ramp(...FORM.spread, rin) * (1 - ramp(.30, 1, rout)), dusk = clamp((q - END) / (1 - END)), hold = clamp((q - HOLD.from) / (HOLD.to - HOLD.from)), enter = clamp(hold / HOLD.enter), leave = clamp((hold - HOLD.leave) / (1 - HOLD.leave)), focus = clamp((hold - HOLD.enter * .6) / (HOLD.leave - HOLD.enter * .6)), key = q.toFixed(5) + W + H, moving = !still.matches && p > .42 && p < .68; if (key === last && !moving) return; last = key;
-  const r = t => ramp(t[0], t[1], p), o = camera(p, now / 1000, near), night = clamp((p - T.dark[0]) / (T.dark[1] - T.dark[0]));
+  const r = t => ramp(t[0], t[1], p), o = camera(p, now / 1000, near, W > 600 && W <= 900 && risk > RISK.leave ? 1 - ramp(0, .6, leave) : 0), night = clamp((p - T.dark[0]) / (T.dark[1] - T.dark[0]));
   // one even fade from light through grey to black, then black to navy and back, with no edges
   const css = c => `rgb(${c.map(Math.round)})`, blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
   const day = ramp(0, .6, enter) * (1 - ramp(.04, .96, dusk)); // the focus areas and the comparison with other patients are on the light page

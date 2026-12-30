@@ -19,10 +19,12 @@ $('.pins').innerHTML = PINS.map((p, i) => `<div class="pin"><i></i><span><em>${'
 const pins = [...document.querySelectorAll('.map .pin')];
 
 // ---------- layout
-let W, H, photo, dpr;
+let W, H, photo, dpr, names, room; // names = how wide each label is on one line; room = on tablets and narrow windows, the space for the body and its labels: from under the text to the top of the device card
 function size() {
   W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  pins.forEach(n => n.classList.remove('wrap')); names = pins.map(n => n.lastElementChild.offsetWidth);
+  const text = $('.intro'), card = $('.card'); room = W > 600 && W <= 900 ? { top: text.offsetTop + text.offsetHeight, end: card.offsetTop } : null;
   // The photo file is 2000 x 999 units: 500 of extra dark wall, then the original 1500. x and y give the original's corner on screen.
   const s = Math.max(H / 999, W / 2000) * 1.002, view = W / s;
   const left = view >= 1172 ? Math.max(-500, 1172 - view) : Math.min(1172 - view, 760 - view / 2);
@@ -40,6 +42,7 @@ function pose(m, z) {
   const a = { th, ph, ro, S: S * s, D, x: photo.x + (FOCUS[0] + (u - FOCUS[0]) * z) * photo.s, y: photo.y + (FOCUS[1] + (v - FOCUS[1]) * z) * photo.s, a1, e1, a2, e2 };
   const SS = narrow ? Math.min(W / 1.02, H * .52) : Math.min(W * .56, H * .98);
   const b = { th: -.10, ph: .20, ro: -.02, S: SS, D: 6, a1: 0, e1: 0, a2: 0, e2: 0, x: narrow ? W * .05 + SS * .72 : W * .045 + SS * .76, y: narrow ? H * .575 : H * .67 };
+  if (room) { b.S = Math.min(SS, Math.max(150, (room.end - room.top - 100) / .30)); b.x = W * .05 + b.S * .72; b.y = (room.top + room.end) / 2 - b.S * .02; }
   const o = {}; for (const k in a) o[k] = mix(a[k], b[k], m);
   return o;
 }
@@ -186,14 +189,14 @@ function frame(now) {
   const small = W <= 600;
   pins.forEach((n, i) => {
     const q = project(PINS[i].at, o, R), v = ramp(.80 + i * .04, .86 + i * .04, p);
-    n.style.transform = `translate(${q[0]}px,${q[1]}px)`; n.style.opacity = v; n.style.setProperty('--h', (.135 * o.S + PINS[i].h * (small ? [.4, .15, 2.1][i] : 1)) * v + 'px');
+    n.style.transform = `translate(${q[0]}px,${q[1]}px)`; n.style.opacity = v; const h = room ? (i ? room.end - 46 - q[1] : q[1] - room.top - 46) : .135 * o.S + PINS[i].h * (small ? [.4, .15, 2.1][i] : 1); n.style.setProperty('--h', Math.max(0, h) * v + 'px'); // in the narrow layout B and C share a row just above the card
     // on phones the third label goes above the body, and text with no room on the right sits left of its circle
-    n.classList.toggle('up', !!PINS[i].up || small && i === 2); n.classList.toggle('flip', q[0] + n.lastElementChild.offsetWidth > W - 4);
+    n.classList.toggle('up', !!PINS[i].up || small && i === 2); n.classList.toggle('wrap', W > 900 && q[0] + 24 + names[i] > el.card.offsetLeft - 12); n.classList.toggle('flip', !!room && i === 1 || q[0] + n.lastElementChild.offsetWidth > W - 4);
   });
 
   draw({ o, R, scan: sc <= 0 ? -1e4 : sc >= 1 ? 1e5 : line, bloom: [lx, ly, rad, Math.max(1, soft)], fade: r(T.move), grow: tr2 * 1.02, front: tr2 > 0 && tr2 < 1 ? 1 : 0, time });
 }
-size(); addEventListener('resize', size);
+size(); addEventListener('resize', size); document.fonts.ready.then(size);
 const tog = $('.toggle'), open = v => { el.bar.classList.toggle('open', v); tog.setAttribute('aria-expanded', v); };
 tog.addEventListener('click', () => open(!el.bar.classList.contains('open')));
 // dropdowns: hover with a mouse, tap or Enter otherwise. On phones they are plain lists, so their buttons are switched off

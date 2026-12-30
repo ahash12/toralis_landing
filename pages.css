@@ -1,0 +1,30 @@
+/* The inner pages: Clinicians, Medtech R&D and Patients. The menu bar and footer come from style.css.
+   The headline stays on the left while the numbered steps scroll past on the right. */
+.page{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:linear-gradient(#04050f,#080c19 45vh,var(--slate) 110vh)}
+.page .bar{position:fixed;z-index:20;animation:none}
+.page main{flex:1;width:100%;max-width:1440px;margin:0 auto;padding:calc(var(--barh) + clamp(36px,9vh,96px)) var(--pad) clamp(64px,11vh,120px)}
+.page h1,.page h2{position:static;text-wrap:balance}
+.page p{color:rgb(255 255 255/.74);text-wrap:pretty}
+.page main a:not(.go-to){font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.page main a:not(.go-to):hover{color:#8cc0fa}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,120px)}
+.about-who{align-self:start;position:sticky;top:calc(var(--barh) + clamp(24px,7vh,72px))}
+.page .kicker{color:rgb(255 255 255/.62)}
+.about-who h1{margin-top:.45em;font-size:clamp(2.5rem,4.4vw,4.75rem)}
+.about-who h1~p{max-width:32rem;margin-top:1.4em;font-size:clamp(1.0625rem,1.25vw,1.25rem);line-height:1.5}
+.go-to{display:inline-flex;align-items:center;min-height:48px;margin-top:30px;padding:0 22px;border-radius:8px;background:#fff;color:var(--ink);font-weight:500;transition:background .15s}
+.go-to:hover{background:#d5e6fb}
+.go-to:focus-visible{outline-color:#8cc0fa}
+.steps h2{font-size:clamp(1.625rem,2.3vw,2.375rem)}
+.steps ol{margin-top:28px;padding:0;list-style:none;counter-reset:n}
+.steps li{position:relative;padding:24px 0 32px 52px;border-top:1px solid rgb(255 255 255/.2);counter-increment:n;scroll-margin-top:var(--barh)}
+.steps li::before{content:counter(n,decimal-leading-zero);position:absolute;left:0;top:27px;font-size:.9375rem;font-variant-numeric:tabular-nums;color:rgb(255 255 255/.62)}
+.steps h3{font:500 clamp(1.25rem,1.6vw,1.625rem)/1.25 var(--head);letter-spacing:-.01em}
+.steps li p{max-width:34rem;margin-top:8px}
+.steps li a{display:inline-block;margin-top:12px}
+.steps,.steps h2{scroll-margin-top:calc(var(--barh) + 24px)}
+.talk{margin-top:clamp(48px,9vh,96px);padding-top:clamp(40px,7vh,72px);border-top:1px solid rgb(255 255 255/.2)}
+.talk h2{font-size:clamp(1.875rem,3.2vw,3.25rem)}
+.talk p{max-width:36rem;margin:16px 0 20px;font-size:1.0625rem}
+@media (max-width:900px){.detail{grid-template-columns:1fr;gap:56px}.about-who{position:static}}
+@media (max-width:600px){.steps li{padding-left:42px}}

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="loader-spikes.webp"><link rel="preload" as="image" href="loader-light.webp"><link rel="preload" as="image" href="loader-text.webp"><link rel="preload" as="image" href="operating-room.webp">
 <link id="fonts" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=a90e84bd">
+<link rel="stylesheet" href="style.css?v=72b7fc93">
 </head>
 <body>
 <div class="loader" aria-hidden="true"><div class="lockup"><img class="light" src="loader-light.webp" alt=""><img class="spikes" src="loader-spikes.webp" alt=""><img class="word" src="loader-text.webp" alt=""></div></div>
@@ -36,16 +36,15 @@
   <nav id="menu" aria-label="Main">
     <div class="group">
       <button type="button" aria-expanded="false">Company<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.500 3 3 3-3"/></svg></button>
-      <div class="sub"><a href="#">About Us</a><a href="#">Posts</a></div>
+      <div class="sub"><a href="https://blog.toralislabs.com">Blog</a></div>
     </div>
     <div class="group">
       <button type="button" aria-expanded="false">Solutions<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.500 3 3 3-3"/></svg></button>
-      <div class="sub"><a href="#">Clinical Applications</a><a href="#">Medtech Solutions</a></div>
+      <div class="sub"><a href="clinicians.html">Clinical Applications</a><a href="medtech.html">Medtech Solutions</a></div>
     </div>
-    <a href="blog.html">Blog</a>
-    <a class="in-menu" href="#">Contact Us</a>
+    <a class="in-menu" href="mailto:hello@toralislabs.com">Contact Us</a>
   </nav>
-  <a class="contact" href="#">Contact Us<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+  <a class="contact" href="mailto:hello@toralislabs.com">Contact Us<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
   <button class="toggle" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i></button>
 </header>
 
@@ -84,6 +83,8 @@
 
 <!-- Scan to digital twin to everyone. The animation is in twin.js -->
 <section class="twin" id="how">
+  <!-- places in the story that other pages link to; --at is the scroll position, 0 to 1 -->
+  <i class="stop" id="scan" style="--at:.063"></i><i class="stop" id="outline" style="--at:.121"></i><i class="stop" id="model" style="--at:.251"></i><i class="stop" id="risk" style="--at:.469"></i><i class="stop" id="cohort" style="--at:.935"></i>
   <div class="stage">
     <canvas role="img" aria-label="A CT scan of an abdominal aortic aneurysm becomes a red 3D point cloud inside a digital body, which is then compared with thousands of others"></canvas>
     <svg class="dial" aria-hidden="true"></svg>
@@ -107,7 +108,7 @@
       <ul class="risks" aria-label="Risk factors"></ul>
     </div>
     <div class="patient">
-      <div class="portrait"><img src="patient.jpg" width="480" height="480" alt="Portrait of the example patient, Jack Smith"></div>
+      <div class="portrait"><img src="patient.jpg?v=3d8ccba8" width="480" height="480" alt="Portrait of the example patient, Jack Smith"></div>
       <div class="model" aria-hidden="true"><b>H</b><b>R</b><b>L</b><i class="rule"></i><span>CTA 3D</span></div>
       <p class="who"><b>Jack Smith’s</b> Surgical Risk Assessment</p>
       <dl>
@@ -144,17 +145,17 @@
     <div>
       <h3>Clinicians</h3>
       <p>Review a patient’s anatomy, the path to the aorta and where a graft could seal.</p>
-      <a href="#">Review the workflow</a>
+      <a href="clinicians.html">Review the workflow</a>
     </div>
     <div>
       <h3>Medtech R&amp;D</h3>
       <p>Study how often a particular combination of vessel shapes falls outside a proposed design’s limits.</p>
-      <a href="#">Explore device research</a>
+      <a href="medtech.html">Explore device research</a>
     </div>
     <div>
       <h3>Patients</h3>
       <p>Learn what a scan can show and why the shape of your blood vessels matters.</p>
-      <a href="#">Read common questions</a>
+      <a href="patients.html">Read common questions</a>
     </div>
   </div>
 </section>
@@ -167,12 +168,12 @@
 
 <footer class="foot">
   <a class="home" href="#top">Toralis Labs</a>
-  <span>All rights reserved 2026</span>
+  <span>Research use only. Not cleared or approved by any regulator. All rights reserved 2026</span>
   <a href="mailto:hello@toralislabs.com">hello@toralislabs.com</a>
 </footer>
 </div></div>
-<script src="landing.js?v=973aecb6"></script>
-<script src="twin.js?v=c41efe44"></script>
+<script src="landing.js?v=2c85cd7b"></script>
+<script src="twin.js?v=e6656301"></script>
 <script src="ending.js?v=a0dc2420"></script>
 </body>
 </html>
